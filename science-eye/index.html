@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학눈높이 · 동해탐험대</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#14283c;background:#f3f6f8;font:16px/1.65 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button,a{cursor:pointer}
+button{background:white;border:1px solid #d6dfe5;padding:8px 15px;border-radius:10px;font-weight:700;font-size:14px}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.55;cursor:default}
+a{color:#006b6a}
+header{background:white;border-bottom:1px solid #dde4e9}
+.bar,main{width:min(1180px,94%);margin:auto}
+.bar,.row,nav,.brand{display:flex;align-items:center;gap:10px}
+.bar,.row{justify-content:space-between}
+.bar{min-height:78px;flex-wrap:wrap;padding:12px 0}
+.brand{font-size:23px;letter-spacing:-1.3px;font-weight:950}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#007771;color:white;font:30px Arial}
+nav{background:#eef2f5;padding:4px;border-radius:13px;gap:3px}
+nav button{background:transparent;border:0;color:#526577}
+nav button.active{background:white;box-shadow:0 2px 5px #152b4220;color:#006761}
+main{padding:28px 0 45px}
+.hero{position:relative;isolation:isolate;background:#08172c;border-radius:21px;padding:32px 4%;overflow:hidden;color:white}
+canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,39px);line-height:1.35;letter-spacing:-1.5px;margin:9px 0;max-width:69%}
+.hero p{color:#d5e5f4;font-size:15px;max-width:62%}
+.tag{color:#74e8d5;font-size:14px;font-weight:bold;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;margin:22px 0}
+.panel{background:white;border:1px solid #dfe6ec;border-radius:18px;padding:25px;box-shadow:0 3px 10px #10244004}
+h2{font-size:21px;letter-spacing:-.7px}
+h3{font-size:17px}
+small,.note,footer{font-size:14px;color:#54697a}
+.primary,.selected{color:white;background:#006f69;border-color:#006f69}
+.soft{background:#e6f6f2;color:#00645d;border:0}
+.row{flex-wrap:wrap}
+.copy,textarea{font-size:18px;line-height:2;white-space:pre-wrap;letter-spacing:-.3px}
+.copy{margin:20px 0}
+textarea{width:100%;min-height:390px;border:1px solid #8abcb5;padding:12px;border-radius:12px;margin-top:15px;resize:vertical}
+mark button{border:none;background:#ffefc1;border-bottom:2px solid #e5aa2b;padding:1px 2px;font:inherit;border-radius:4px}
+mark{background:none}
+mark.focus button{background:#ffd364}
+summary{cursor:pointer;font-weight:700}
+details{border-top:1px solid #e4e9ee;padding:15px 0}
+.metrics{display:flex;background:#f3f7f9;border-radius:12px;margin:16px 0;padding:16px 0}
+.metrics div{flex:1;text-align:center}
+.metrics div+div{border-left:1px solid #dae3e7}
+.metrics strong{display:block;color:#006f69;font-size:20px}
+#chips{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#chips button{padding:5px 10px}
+.suggest{padding:18px;background:#f0f8f7;border-radius:14px;margin-bottom:18px}
+.suggest p,details p{margin:9px 0}
+#reader{max-width:850px;margin:20px auto}
+#reader h2{font-size:26px;margin-top:24px}
+#reader p{margin:15px 0;font-size:19px;line-height:1.9}
+#reader .summary{border-left:4px solid #00968a;padding:12px 20px;background:#edf8f7;font-weight:700}
+input[type=range]{width:100%;accent-color:#00756e;margin:18px 0 0}
+#levels{display:flex;justify-content:space-between}
+#levels button{padding:4px 6px;border:0}
+#levels button:first-child{margin-left:-6px}
+#levels button:last-child{margin-right:-6px}
+.term{font:inherit;background:#dff6ee;border:none;border-radius:4px;padding:0 3px;color:#00675f;text-decoration:underline dotted}
+dialog{max-width:min(90%,460px);border:0;border-radius:18px;padding:28px;color:inherit}
+dialog::backdrop{background:#07182c80}
+dialog p{margin:15px 0}
+footer{text-align:center;padding:8px 0}
+#message{color:#00645d;font-weight:700;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr}
+nav{order:3;width:100%}nav button{flex:1}
+main{padding-top:15px}.panel{padding:18px}.hero{padding:23px 17px}
+h1{max-width:77%;font-size:25px}.hero p{font-size:14px}
+.copy,textarea{font-size:17px}.brand{font-size:20px}
+#levels button{font-size:13px}.metrics strong{font-size:17px}
+}
+</style>
+<header><div class="bar">
+<div class="brand"><span class="logo">⚛</span>과학눈높이</div>
+<nav><button id="editTab" class="active">기자 편집실</button><button id="readTab">독자 미리보기</button></nav>
+<button id="reset">↺ 시연 초기화</button>
+</div></header>
+<main>
+<section class="hero">
+<canvas aria-hidden="true"></canvas>
+<div class="tag">물리학 · 핵융합</div>
+<h1>작은 태양을 깨운<br>192개의 레이저</h1>
+<p>미국 국립점화시설에서 일어난 2022년의 실험</p>
+</section>
+<section id="editor" class="grid">
+<div class="panel">
+<div class="row"><h2>기사 편집</h2><button id="toggle">직접 수정</button></div>
+<small>목표 독자 · 초등 5~6학년</small>
+<div id="article" class="copy"></div>
+<textarea hidden aria-label="기준 기사 수정" id="draft"></textarea>
+<details><summary>수정 전 원문 비교</summary><div id="original" class="copy"></div></details>
+<div class="row"><small id="saved">이 브라우저에서 자동 저장</small><button class="primary" id="preview">독자 화면 미리보기</button></div>
+</div>
+<aside class="panel">
+<div class="row"><h2>AI 편집 제안</h2><small>사전 작성 예시</small></div>
+<div id="metrics" class="metrics"></div>
+<h3>풀어 쓸 표현</h3>
+<div id="chips"></div>
+<div class="suggest" id="suggest"></div>
+<details open><summary>핵심 사실 대조</summary>
+<div id="checks"></div>
+<small>숫자와 표현의 포함 여부를 검사해요. 단위와 의미, 인과관계는 기자가 확인하세요.</small></details>
+<details><summary>분석 기준과 한계</summary>
+<p>문장 끝의 마침표·물음표·느낌표를 기준으로 나눠 문장당 평균 어절 수를 계산합니다. 낯선 표현은 이 기사에 선정한 예시 표현 중 남아 있는 종류 수입니다.</p>
+<p>어휘 기준 참고 · <a target="_blank" rel="noopener" href="https://www.kci.go.kr/kciportal/ci/sereArtiView.kci?sereArticleSearchBean.artiId=ART002886227">교과서 분석 기반 초등 교육용 어휘 선정 연구</a> 및 <a target="_blank" rel="noopener" href="https://korean.go.kr/front/reportData/reportDataView.do?mn_id=45&report_seq=1160">국립국어원 기초 어휘 등급화 연구</a>. 이 시연은 자체 편집 예시를 사용하며 실제 학년별 독해력은 측정하지 않습니다.</p></details>
+</aside></section>
+<section id="reader" class="panel" hidden>
+<div class="row"><h2 style="margin:0;font-size:20px">설명의 깊이</h2><button id="back">편집실로</button></div>
+<input id="level" type="range" min="1" max="6" value="3" aria-label="설명의 깊이">
+<div id="levels"></div>
+<div class="row note"><span>기초부터 차근차근</span><span>연구 성과부터</span></div>
+<h2 id="topic"></h2>
+<p class="summary" id="summary"></p>
+<div id="story"></div>
+<details open><summary>기자가 편집한 기준 기사</summary><div id="current" class="copy"></div></details>
+<details><summary>먼저 알아보기 · 원자 속에는 무엇이 있을까?</summary><p>원자 가운데에는 아주 작은 원자핵이 있어요. 그 주위에는 전자가 있어요. 같은 수소라도 원자핵 속 중성자의 수가 다를 수 있답니다.</p></details>
+<details><summary>더 깊이 알아보기 · 전기를 만들려면?</summary><p>레이저를 작동시키는 데도 전기가 들어요. 발전소를 만들려면 실험을 반복하면서 에너지를 모으고 전기로 바꾸는 과정까지 살펴야 해요.</p></details>
+<small>편집자용 시연 · 단계별 풀이는 미리 작성한 예시입니다. 직접 수정한 내용은 위 기준 기사에 반영됩니다.</small>
+</section>
+<footer>동해탐험대 · AI 저널리즘 해커톤 &nbsp; | &nbsp; <a href="https://lmf.llnl.gov/about/faqs" target="_blank" rel="noopener">취재 근거 · 미국 로런스 리버모어 국립연구소</a></footer>
+</main>
+<dialog id="modal"><h2 id="label"></h2><p id="definition"></p><button class="primary" id="close">닫기</button></dialog>
+<script>
+const $ = id => document.getElementById(id)
+const source = [
+ '2022년 12월 5일, 미국 국립점화시설에서 과학자들은 작은 연료 캡슐을 향해 192개의 레이저 빔을 쏘았습니다.',
+ '레이저가 표적에 전달한 에너지는 2.05메가줄(MJ)이었습니다. 고온·고압 상태에서 가벼운 원자핵들이 결합하는 핵융합 반응이 일어나 3.15메가줄(MJ)의 에너지가 방출됐습니다.',
+ '표적에 도달한 레이저 에너지보다 핵융합으로 나온 에너지가 더 컸습니다. 이 비교에는 시설 전체가 소비한 전력이 포함되지 않습니다.'
+].join('\n\n')
+const edits = [
+ ['연료 캡슐','연료가 든 작은 공','캡슐의 모양과 역할을 함께 보여 주세요.'],
+ ['레이저 빔','레이저 빛줄기','빛이 한 방향으로 뻗는 모습을 떠올릴 수 있어요.'],
+ ['표적','연료가 든 실험 장치','레이저가 에너지를 전달한 대상을 밝혀 주세요.'],
+ ['고온·고압 상태에서','온도가 아주 높아지고 사방에서 세게 눌리자','온도와 압력을 느낄 수 있는 말로 풀어 주세요.'],
+ ['결합하는','합쳐지는','두 원자핵이 하나가 되는 과정을 설명해요.'],
+ ['방출됐습니다','밖으로 나왔습니다','에너지가 나온다는 뜻으로 바꿔 보세요.'],
+ ['시설 전체가 소비한 전력이 포함되지 않습니다','실험실 전체에서 쓴 전기는 넣지 않았습니다','실험에서 비교한 에너지의 범위를 분명히 해 주세요.']
+]
+const glossary = {
+ '원자핵':'원자의 한가운데에 모여 있는 작은 중심 부분이에요.',
+ '핵융합':'가벼운 원자핵들이 합쳐져 더 무거운 원자핵이 되는 반응이에요.',
+ '레이저':'같은 방향으로 빛을 모아 멀리 보내거나 아주 작은 곳에 집중할 수 있는 장치예요.',
+ '메가줄':'에너지의 양을 나타내는 단위예요. 1메가줄은 100만 줄이에요.'
+}
+const levels = [
+ ['아주 작게 나누면 무엇이 있을까?', '아주 작은 알갱이들이 합쳐지며 에너지가 나왔어요.', '물과 공기, 우리 몸을 이루는 아주 작은 알갱이를 원자라고 해요. 원자의 한가운데에는 원자핵이 있어요. 태양 속에서는 가벼운 원자핵들이 합쳐져요. 이때 나오는 에너지 덕분에 햇빛이 우리에게 닿아요.', '과학자들도 아주 작은 공에 연료를 넣었어요. 여러 방향에서 강한 빛을 쏘자 연료가 뜨거워지고 꽉 눌렸어요. 그 안에서 원자핵들이 합쳐졌어요.'],
+ ['원자 한가운데엔 뭐가 있을까?', '원자의 중심인 원자핵들이 합쳐지면 에너지가 나올 수 있어요.', '모래알 하나에도 아주 많은 원자가 있어요. 원자의 중심에 있는 원자핵은 훨씬 작아요. 태양에서는 가벼운 원자핵들이 만나 에너지가 나와요.', '실험실에서도 태양처럼 원자핵을 합칠 수 있을까요? 과학자들은 작은 공에 연료를 담고 강한 레이저 빛으로 뜨겁게 만들었어요. 연료가 안으로 눌리면서 핵융합이 일어났어요.'],
+ ['태양은 어떻게 빛날까?', '태양에서 에너지를 만드는 핵융합을 실험실에서도 일으켰어요.', '태양 속에서는 수소처럼 가벼운 원자핵들이 합쳐져 더 무거운 원자핵이 돼요. 이 반응을 핵융합이라고 불러요.', '과학자들은 수소의 특별한 종류 두 가지를 작은 공 안에 넣었어요. 레이저로 연료를 아주 뜨겁게 하고 압축하자 원자핵들이 가까워져 핵융합이 일어났어요.'],
+ ['합쳐질 때 에너지는 어디서 올까?', '핵융합으로 줄어든 질량만큼 에너지가 나와요.', '작은 공 안에 넣은 연료는 중수소와 삼중수소예요. 둘은 수소의 한 종류예요. 두 원자핵이 합쳐질 때 헬륨 원자핵과 중성자가 생겨요.', '반응 뒤에 생긴 입자들의 질량을 더하면 처음보다 조금 가벼워요. 그 차이가 입자들이 빠르게 움직이는 에너지 등으로 나타나요.'],
+ ['핵융합을 일으키기가 왜 어려울까?', '서로 밀어내는 원자핵을 아주 가까이 모아야 해요.', '원자핵은 양전하를 띠기 때문에 서로 밀어내요. 연료를 뜨겁게 만들면 원자핵들이 빠르게 움직여 서로 가까이 다가갈 가능성이 커져요.', '미국 국립점화시설에서는 레이저로 연료 캡슐을 둘러싼 통을 가열했어요. 이때 생긴 엑스선이 캡슐 표면을 가열해 연료를 안쪽으로 강하게 압축했어요.'],
+ ['핵융합 점화, 무엇을 이뤘을까?', '핵융합으로 얻은 에너지가 표적에 전달한 레이저 에너지를 처음 넘어섰어요.', '미국 국립점화시설 연구진은 2022년 12월 5일 핵융합 점화에 성공했어요. 연구진은 레이저로 중수소와 삼중수소 연료를 짧은 순간에 압축했어요.', '핵융합으로 만들어진 헬륨 원자핵은 주변 연료를 가열해요. 그러면 다른 원자핵도 반응하기 쉬워져 더 많은 에너지가 나올 수 있어요.']
+]
+const storageKey = 'science-eye-v1'
+let article = source
+try { article = localStorage.getItem(storageKey) || source }
+catch { $('saved').textContent = '현재 화면에서만 저장' }
+let choice = 0
+const historyStack = []
+function button(text, action, style=''){
+ const el = document.createElement('button')
+ el.textContent = text
+ el.className = style
+ el.onclick = action
+ return el
+}
+function annotate(container, value, words, makeEl){
+ container.replaceChildren()
+ let start = 0
+ for(const match of value.matchAll(new RegExp(words.join('|'),'g'))){
+   container.append(value.slice(start,match.index),makeEl(match[0]))
+   start = match.index + match[0].length
+ }
+ container.append(value.slice(start))
+}
+function average(value){
+ const sentences = value.trim().split(/[.!?]+(?=\s|$)/).filter(s=>s.trim())
+ return sentences.length ? (value.trim().split(/\s+/).length/sentences.length).toFixed(1) : '—'
+}
+function selectTerm(i){
+ choice = i
+ render()
+ if (matchMedia('(max-width:800px)').matches) $('chips').scrollIntoView({block:'center'})
+}
+function update(next){
+ if(next===article) return
+ historyStack.push(article)
+ article = next
+ render()
+}
+function render(){
+ try {localStorage.setItem(storageKey,article)}
+ catch { $('saved').textContent='현재 화면에서만 저장' }
+ $('current').textContent = article
+ $('original').textContent = source
+ const available = edits.flatMap(([word],i)=>article.includes(word)?[i]:[])
+ if(!available.includes(choice)) choice = available[0]
+ annotate($('article'),article,edits.map(e=>e[0]),word=>{
+   const i = edits.findIndex(e=>e[0]===word)
+   const node = document.createElement('mark')
+   if(choice===i) node.className='focus'
+   node.append(button(word,()=>selectTerm(i)))
+   return node
+ })
+ $('chips').replaceChildren(...available.map(i=>button(edits[i][0],()=>selectTerm(i),choice===i?'selected':'')))
+ $('metrics').innerHTML = '<div><small>평균 어절 / 문장</small><strong>'+average(source)+' → '+average(article)+'</strong></div><div><small>낯선 표현</small><strong>'+edits.length+' → '+available.length+'개</strong></div>'
+ const box = $('suggest')
+ box.replaceChildren()
+ if(choice!==undefined){
+   const [word,alternative,reason] = edits[choice]
+   const title=document.createElement('h3')
+   title.textContent=word+' → '+alternative
+   const note=document.createElement('p')
+   note.textContent=reason
+   box.append(title,note,button('제안 적용',()=>update(article.replaceAll(word,alternative)),'primary'))
+ }else box.textContent='남은 예시 표현이 없어요. '
+ if(historyStack.length) box.append(' ',button('되돌리기',()=>{article=historyStack.pop();render()}))
+ $('checks').replaceChildren()
+ for(const [name,regex] of [
+   ['실험일 · 2022년 12월 5일',/2022년 12월 5일/],
+   ['레이저 · 192개',/(?<!\d)192개/],
+   ['투입 · 2.05메가줄',/(?<![\d.])2\.05\s*(메가줄|MJ)/],
+   ['발생 · 3.15메가줄',/(?<![\d.])3\.15\s*(메가줄|MJ)/],
+   ['비교 범위 · 시설 전체',/시설 전체|실험실 전체/]
+ ]){
+   const p=document.createElement('p')
+   const found=regex.test(article)
+   p.textContent=(found?'✓ 포함　':'△ 확인 필요　')+name
+   p.style.color=found?'#00645d':'#a13f11'
+   $('checks').append(p)
+ }
+}
+function editing(on){
+ if(on) $('draft').value=article
+ $('article').hidden=on
+ $('draft').hidden=!on
+ $('toggle').textContent=on?'수정 완료':'직접 수정'
+ if(on) $('draft').focus()
+}
+$('draft').oninput=()=>{article=$('draft').value;render()}
+$('toggle').onclick=()=>{
+ if($('draft').hidden) historyStack.push(article)
+ editing($('draft').hidden)
+}
+$('suggest').addEventListener('click',()=>{ $('draft').value=article })
+function term(word){
+ return button(word,()=>{
+   $('label').textContent=word
+   $('definition').textContent=glossary[word]
+   $('modal').showModal()
+ },'term')
+}
+$('close').onclick=()=>$('modal').close()
+function read(){
+ const index=Number($('level').value)-1
+ const [topic,summary,...paragraphs]=levels[index]
+ $('topic').textContent=topic
+ $('summary').textContent=summary
+ $('levels').replaceChildren(...levels.map((item,i)=>button(i+1+'학년',()=>{
+   $('level').value=i+1
+   read()
+ },i===index?'selected':'')))
+ const result=index<3?'과학자들이 실험 장치에 보낸 빛보다 더 많은 에너지가 핵융합으로 나왔어요.':'핵융합으로 생긴 에너지는 표적에 전달한 레이저 에너지의 약 1.5배였어요.'
+ paragraphs.push(result+' 2022년 12월 5일 미국에서 레이저 192개가 보낸 에너지는 2.05메가줄, 핵융합으로 나온 에너지는 3.15메가줄이었어요.', '여기서 꼭 기억할 게 있어요. 빛을 만들 때 쓴 전기까지 실험실 전체에서 얼마나 썼는지는 이 두 숫자로 알 수 없어요.')
+ $('story').replaceChildren(...paragraphs.map(value=>{
+   const p=document.createElement('p')
+   annotate(p,value,Object.keys(glossary),term)
+   return p
+ }))
+}
+$('level').oninput=read
+function preview(on){
+ editing(false)
+ $('editor').hidden=on
+ $('reader').hidden=!on
+ $('editTab').classList.toggle('active',!on)
+ $('readTab').classList.toggle('active',on)
+ if(on) read()
+ window.scrollTo(0,0)
+}
+$('back').onclick=$('editTab').onclick=()=>preview(false)
+$('preview').onclick=$('readTab').onclick=()=>preview(true)
+$('reset').onclick=()=>{
+ if(!confirm('편집한 내용을 지우고 시연을 처음부터 시작할까요?')) return
+ article=source
+ historyStack.length=0
+ choice=0
+ $('level').value=3
+ render()
+ preview(false)
+}
+render()
+function draw(){
+ const canvas=document.querySelector('canvas')
+ const w=canvas.width=canvas.clientWidth*2
+ const h=canvas.height=canvas.clientHeight*2
+ const ctx=canvas.getContext('2d')
+ const radius=Math.min(h*.32,w*.125)
+ ctx.translate(w*.82,h*.5)
+ let seed=439
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ function glow(scale,colors){
+   const gradient=ctx.createRadialGradient(0,0,0,0,0,radius*scale)
+   colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
+   ctx.fillStyle=gradient
+   ctx.fillRect(-radius*scale,-radius*scale,2*radius*scale,2*radius*scale)
+ }
+ glow(4,['#ff6b34','#42365b','#0c2749','#08172c00'])
+ for(let i=0;i<500;i++){
+   ctx.fillStyle='rgba(179,225,255,'+random()*.7+')'
+   ctx.fillRect((random()-.6)*w*.75,(random()-.5)*h,random()*3,2)
+ }
+ ctx.globalCompositeOperation='lighter'
+ for(let i=0;i<32;i++){
+   ctx.rotate(Math.PI/16)
+   const beam=ctx.createLinearGradient(radius,0,radius*3.3,0)
+   beam.addColorStop(0,'#ffe6a7')
+   beam.addColorStop(.4,'#4ec7ff77')
+   beam.addColorStop(1,'#327cd000')
+   ctx.fillStyle=beam
+   ctx.beginPath()
+   ctx.moveTo(radius*.8,0)
+   ctx.lineTo(radius*3.3,-random()*18)
+   ctx.lineTo(radius*3.3,random()*18)
+   ctx.fill()
+ }
+ ctx.globalCompositeOperation='source-over'
+ glow(1.18,['#ffedaa','#ffa324','#e94a08','#ff7b0b','#fff7b4','#ff742000'])
+ for(let i=0;i<9000;i++){
+   const angle=random()*Math.PI*2
+   const d=Math.sqrt(random())*radius*.96
+   const x=Math.cos(angle)*d,y=Math.sin(angle)*d
+   ctx.fillStyle=Math.sin(x*.15+Math.cos(y*.1)*3)+random()>.6?'#fff49540':'#be220d29'
+   ctx.beginPath()
+   ctx.arc(x,y,random()*radius*.039,0,Math.PI*2)
+   ctx.fill()
+ }
+ ctx.resetTransform()
+ const fade=ctx.createLinearGradient(w*.42,0,w*.76,0)
+ fade.addColorStop(0,'#08172c')
+ fade.addColorStop(1,'#08172c00')
+ ctx.fillStyle=fade
+ ctx.fillRect(0,0,w,h)
+}
+new ResizeObserver(draw).observe(document.querySelector('.hero'))
+</script>
+</html>
