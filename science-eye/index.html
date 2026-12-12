@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko">
-<meta charset="utf-8">
+<head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>과학눈높이 · 동해탐험대</title>
 <style>
@@ -78,67 +78,97 @@ h1{max-width:77%;font-size:25px}.hero p{font-size:14px}
 #levels button{font-size:13px}.metrics strong{font-size:17px}
 }
 </style>
+<style>
+#steps {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#steps button{padding:9px 12px}
+#steps .active{background:#006f69;color:white}
+.panel{margin:18px 0}
+input:not([type=range]),select{font:inherit;border:1px solid #cedbe1;border-radius:9px;padding:10px;background:white;width:100%;color:inherit}
+label{display:block;font-weight:bold;margin:15px 0 5px}
+.fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+textarea{min-height:280px;margin-top:0}
+#draft{min-height:450px}
+#inputPanel .primary,#report .primary{padding:12px 22px}
+#report .metrics{display:grid;grid-template-columns:repeat(4,1fr)}
+.grid .panel{margin:0}
+#report button{margin:4px}
+#sourceText,#current,#original,.excerpt{white-space:pre-wrap;max-height:460px;overflow:auto}
+#report .excerpt{background:#f4f7f9;padding:14px;border-radius:10px;margin:10px 0}
+#reader #current{max-height:none;font-size:19px}
+#summaryLine{margin:18px 0;color:#00645d}
+#editor{align-items:start}
+#reviewTerms button{margin:3px}
+#formError{color:#af380f}
+@media(max-width:800px){#steps{width:100%}#steps button{padding:8px 3px;font-size:13px}.fields{grid-template-columns:1fr 1fr}.fields div:first-child{grid-column:span 2}#report .metrics{grid-template-columns:repeat(2,1fr);gap:12px}.panel{padding:15px}}
+</style>
+</head>
+<body>
 <header><div class="bar">
 <div class="brand"><span class="logo">⚛</span>과학눈높이</div>
-<nav><button id="editTab" class="active">기자 편집실</button><button id="readTab">독자 미리보기</button></nav>
-<button id="reset">↺ 시연 초기화</button>
+<nav id="steps"><button>01 자료 입력</button><button>02 분석 리포트</button><button>03 기사 편집</button><button>04 미리보기</button></nav>
+<button id="reset">↺ 초기화</button>
 </div></header>
 <main>
 <section class="hero">
 <canvas aria-hidden="true"></canvas>
-<div class="tag">물리학 · 핵융합</div>
-<h1>작은 태양을 깨운<br>192개의 레이저</h1>
-<p>미국 국립점화시설에서 일어난 2022년의 실험</p>
+<div class="tag" id="status">동해탐험대 · 과학 기자 편집실</div>
+<h1 id="heading">어떤 과학 이야기를 전할까요?</h1>
+<p id="subtitle">보도자료에서 어린이가 막힐 수 있는 문장과 표현을 찾아보세요.</p>
 </section>
-<section id="editor" class="grid">
-<div class="panel">
-<div class="row"><h2>기사 편집</h2><button id="toggle">직접 수정</button></div>
-<small>목표 독자 · 초등 5~6학년</small>
-<div id="article" class="copy"></div>
-<textarea hidden aria-label="기준 기사 수정" id="draft"></textarea>
-<details><summary>수정 전 원문 비교</summary><div id="original" class="copy"></div></details>
-<div class="row"><small id="saved">이 브라우저에서 자동 저장</small><button class="primary" id="preview">독자 화면 미리보기</button></div>
+<section class="panel" id="inputPanel">
+<div class="row"><h2>원천 자료</h2><button id="sample" class="soft">핵융합 예시 불러오기</button></div>
+<div class="fields">
+<div><label for="title">자료 제목</label><input id="title" placeholder="제목을 입력하세요"></div>
+<div><label for="type">자료 유형</label><select id="type"><option>보도자료</option><option>논문</option><option>인터뷰</option><option>기사</option><option>취재 메모</option></select></div>
+<div><label for="target">목표 독자</label><select id="target"><option>초등 1~2학년</option><option>초등 3~4학년</option><option selected>초등 5~6학년</option></select></div>
 </div>
-<aside class="panel">
-<div class="row"><h2>AI 편집 제안</h2><small>사전 작성 예시</small></div>
-<div id="metrics" class="metrics"></div>
-<h3>풀어 쓸 표현</h3>
-<div id="chips"></div>
-<div class="suggest" id="suggest"></div>
-<details open><summary>핵심 사실 대조</summary>
-<div id="checks"></div>
-<small>숫자와 표현의 포함 여부를 검사해요. 단위와 의미, 인과관계는 기자가 확인하세요.</small></details>
-<details><summary>분석 기준과 한계</summary>
-<p>문장 끝의 마침표·물음표·느낌표를 기준으로 나눠 문장당 평균 어절 수를 계산합니다. 낯선 표현은 이 기사에 선정한 예시 표현 중 남아 있는 종류 수입니다.</p>
-<p>어휘 기준 참고 · <a target="_blank" rel="noopener" href="https://www.kci.go.kr/kciportal/ci/sereArtiView.kci?sereArticleSearchBean.artiId=ART002886227">교과서 분석 기반 초등 교육용 어휘 선정 연구</a> 및 <a target="_blank" rel="noopener" href="https://korean.go.kr/front/reportData/reportDataView.do?mn_id=45&report_seq=1160">국립국어원 기초 어휘 등급화 연구</a>. 이 시연은 자체 편집 예시를 사용하며 실제 학년별 독해력은 측정하지 않습니다.</p></details>
-</aside></section>
-<section id="reader" class="panel" hidden>
-<div class="row"><h2 style="margin:0;font-size:20px">설명의 깊이</h2><button id="back">편집실로</button></div>
-<input id="level" type="range" min="1" max="6" value="3" aria-label="설명의 깊이">
-<div id="levels"></div>
-<div class="row note"><span>기초부터 차근차근</span><span>연구 성과부터</span></div>
-<h2 id="topic"></h2>
-<p class="summary" id="summary"></p>
-<div id="story"></div>
-<details open><summary>기자가 편집한 기준 기사</summary><div id="current" class="copy"></div></details>
-<details><summary>먼저 알아보기 · 원자 속에는 무엇이 있을까?</summary><p>원자 가운데에는 아주 작은 원자핵이 있어요. 그 주위에는 전자가 있어요. 같은 수소라도 원자핵 속 중성자의 수가 다를 수 있답니다.</p></details>
-<details><summary>더 깊이 알아보기 · 전기를 만들려면?</summary><p>레이저를 작동시키는 데도 전기가 들어요. 발전소를 만들려면 실험을 반복하면서 에너지를 모으고 전기로 바꾸는 과정까지 살펴야 해요.</p></details>
-<small>편집자용 시연 · 단계별 풀이는 미리 작성한 예시입니다. 직접 수정한 내용은 위 기준 기사에 반영됩니다.</small>
+<label for="raw">원본 내용</label>
+<textarea id="raw" placeholder="분석할 자료를 여기에 붙여넣으세요."></textarea>
+<div class="row"><small id="count"></small><small>자료는 이 브라우저에만 저장됩니다.</small></div>
+<p role="alert" id="formError"></p>
+<div class="row"><small>문장 통계와 예시 용어 목록을 이용한 분석</small><button class="primary" id="analyze">분석 리포트 보기</button></div>
 </section>
-<footer>동해탐험대 · AI 저널리즘 해커톤 &nbsp; | &nbsp; <a href="https://lmf.llnl.gov/about/faqs" target="_blank" rel="noopener">취재 근거 · 미국 로런스 리버모어 국립연구소</a></footer>
+<section id="report" hidden>
+<div class="panel"><div class="row"><h2>원문 분석 리포트</h2><small id="audience"></small></div>
+<div id="stats" class="metrics"></div><p id="summaryLine"></p>
+<small id="criteria"></small></div>
+<div class="grid"><div class="panel"><h2>문장 길이 검토</h2><div id="long"></div></div>
+<div class="panel"><h2>어휘와 선행 개념</h2><div id="terms"></div></div></div>
+<div class="panel"><h2>원문에서 지킬 수치</h2><p class="note">기사에 남길 숫자를 선택하세요. 의미와 단위는 원문과 직접 대조해 주세요.</p><div id="numbers"></div>
+<label for="fact">추가로 지킬 사실</label><textarea style="min-height:75px" id="fact" placeholder="연구의 한계나 출처 등 검수할 내용을 기록하세요."></textarea>
+<h3>집필 가이드</h3><p id="guide"></p></div>
+<div class="row"><button id="start">빈 기사로 시작</button><button id="copy">원문으로 시작</button><button class="primary" id="exampleDraft">예시 초안으로 시작</button><button class="primary" id="resume">편집 이어가기</button></div>
+</section>
+<section id="editor" hidden class="grid">
+<div class="panel"><h2>기사 편집</h2>
+<details open><summary>원천 자료 대조</summary><div id="original"></div></details>
+<label for="headline">기사 제목</label><input id="headline">
+<label for="draft">기사 본문</label><textarea id="draft"></textarea>
+<div class="row"><button id="undo">제안 되돌리기</button><button id="preview" class="primary">독자 미리보기</button></div></div>
+<aside class="panel"><h2>집필 도우미</h2><small>원문 → 작성 중인 기사</small><div id="metrics" class="metrics"></div>
+<h3>풀어 쓸 표현</h3><div id="reviewTerms"></div><div id="suggest" class="suggest"></div>
+<h3>핵심 사실 대조</h3><div id="checks"></div><small>수치의 포함 여부만 검사합니다. 사실관계와 문맥을 확인하세요.</small></aside>
+</section>
+<section id="reader" class="panel" hidden>
+<div class="row"><h2 style="margin:0">기자 작성본</h2><button id="back">편집실로</button></div>
+<div id="current" class="copy"></div>
+<div id="variants"><hr><h2>설명의 깊이</h2><small>핵융합 원자료에 맞춰 미리 작성한 6단계 예시입니다. 위 편집 결과와 비교해 보세요.</small>
+<input id="level" type="range" min="1" max="6" value="3" aria-label="설명 단계">
+<div id="levels"></div><h2 id="topic"></h2><p class="summary" id="summary"></p><div id="story"></div></div>
+</section>
+<footer><span id="saved"></span> · 동해탐험대 · <a id="reference" href="https://lmf.llnl.gov/about/faqs" target="_blank" rel="noopener">핵융합 예시 출처</a></footer>
 </main>
 <dialog id="modal"><h2 id="label"></h2><p id="definition"></p><button class="primary" id="close">닫기</button></dialog>
-<script>
-const $ = id => document.getElementById(id)
+<script>const $ = id => document.getElementById(id)
 const source = [
- '2022년 12월 5일, 미국 국립점화시설에서 과학자들은 작은 연료 캡슐을 향해 192개의 레이저 빔을 쏘았습니다.',
+ '2022년 12월 5일, 미국 국립점화시설에서 과학자들은 연료 캡슐을 향해 192개의 레이저 빔을 쏘았습니다.',
  '레이저가 표적에 전달한 에너지는 2.05메가줄(MJ)이었습니다. 고온·고압 상태에서 가벼운 원자핵들이 결합하는 핵융합 반응이 일어나 3.15메가줄(MJ)의 에너지가 방출됐습니다.',
  '표적에 도달한 레이저 에너지보다 핵융합으로 나온 에너지가 더 컸습니다. 이 비교에는 시설 전체가 소비한 전력이 포함되지 않습니다.'
 ].join('\n\n')
 const edits = [
  ['연료 캡슐','연료가 든 작은 공','캡슐의 모양과 역할을 함께 보여 주세요.'],
  ['레이저 빔','레이저 빛줄기','빛이 한 방향으로 뻗는 모습을 떠올릴 수 있어요.'],
- ['표적','연료가 든 실험 장치','레이저가 에너지를 전달한 대상을 밝혀 주세요.'],
+ ['표적','연료가 든 장치','레이저가 에너지를 전달한 대상을 밝혀 주세요.'],
  ['고온·고압 상태에서','온도가 아주 높아지고 사방에서 세게 눌리자','온도와 압력을 느낄 수 있는 말로 풀어 주세요.'],
  ['결합하는','합쳐지는','두 원자핵이 하나가 되는 과정을 설명해요.'],
  ['방출됐습니다','밖으로 나왔습니다','에너지가 나온다는 뜻으로 바꿔 보세요.'],
@@ -158,12 +188,6 @@ const levels = [
  ['핵융합을 일으키기가 왜 어려울까?', '서로 밀어내는 원자핵을 아주 가까이 모아야 해요.', '원자핵은 양전하를 띠기 때문에 서로 밀어내요. 연료를 뜨겁게 만들면 원자핵들이 빠르게 움직여 서로 가까이 다가갈 가능성이 커져요.', '미국 국립점화시설에서는 레이저로 연료 캡슐을 둘러싼 통을 가열했어요. 이때 생긴 엑스선이 캡슐 표면을 가열해 연료를 안쪽으로 강하게 압축했어요.'],
  ['핵융합 점화, 무엇을 이뤘을까?', '핵융합으로 얻은 에너지가 표적에 전달한 레이저 에너지를 처음 넘어섰어요.', '미국 국립점화시설 연구진은 2022년 12월 5일 핵융합 점화에 성공했어요. 연구진은 레이저로 중수소와 삼중수소 연료를 짧은 순간에 압축했어요.', '핵융합으로 만들어진 헬륨 원자핵은 주변 연료를 가열해요. 그러면 다른 원자핵도 반응하기 쉬워져 더 많은 에너지가 나올 수 있어요.']
 ]
-const storageKey = 'science-eye-v1'
-let article = source
-try { article = localStorage.getItem(storageKey) || source }
-catch { $('saved').textContent = '현재 화면에서만 저장' }
-let choice = 0
-const historyStack = []
 function button(text, action, style=''){
  const el = document.createElement('button')
  el.textContent = text
@@ -180,76 +204,6 @@ function annotate(container, value, words, makeEl){
  }
  container.append(value.slice(start))
 }
-function average(value){
- const sentences = value.trim().split(/[.!?]+(?=\s|$)/).filter(s=>s.trim())
- return sentences.length ? (value.trim().split(/\s+/).length/sentences.length).toFixed(1) : '—'
-}
-function selectTerm(i){
- choice = i
- render()
- if (matchMedia('(max-width:800px)').matches) $('chips').scrollIntoView({block:'center'})
-}
-function update(next){
- if(next===article) return
- historyStack.push(article)
- article = next
- render()
-}
-function render(){
- try {localStorage.setItem(storageKey,article)}
- catch { $('saved').textContent='현재 화면에서만 저장' }
- $('current').textContent = article
- $('original').textContent = source
- const available = edits.flatMap(([word],i)=>article.includes(word)?[i]:[])
- if(!available.includes(choice)) choice = available[0]
- annotate($('article'),article,edits.map(e=>e[0]),word=>{
-   const i = edits.findIndex(e=>e[0]===word)
-   const node = document.createElement('mark')
-   if(choice===i) node.className='focus'
-   node.append(button(word,()=>selectTerm(i)))
-   return node
- })
- $('chips').replaceChildren(...available.map(i=>button(edits[i][0],()=>selectTerm(i),choice===i?'selected':'')))
- $('metrics').innerHTML = '<div><small>평균 어절 / 문장</small><strong>'+average(source)+' → '+average(article)+'</strong></div><div><small>낯선 표현</small><strong>'+edits.length+' → '+available.length+'개</strong></div>'
- const box = $('suggest')
- box.replaceChildren()
- if(choice!==undefined){
-   const [word,alternative,reason] = edits[choice]
-   const title=document.createElement('h3')
-   title.textContent=word+' → '+alternative
-   const note=document.createElement('p')
-   note.textContent=reason
-   box.append(title,note,button('제안 적용',()=>update(article.replaceAll(word,alternative)),'primary'))
- }else box.textContent='남은 예시 표현이 없어요. '
- if(historyStack.length) box.append(' ',button('되돌리기',()=>{article=historyStack.pop();render()}))
- $('checks').replaceChildren()
- for(const [name,regex] of [
-   ['실험일 · 2022년 12월 5일',/2022년 12월 5일/],
-   ['레이저 · 192개',/(?<!\d)192개/],
-   ['투입 · 2.05메가줄',/(?<![\d.])2\.05\s*(메가줄|MJ)/],
-   ['발생 · 3.15메가줄',/(?<![\d.])3\.15\s*(메가줄|MJ)/],
-   ['비교 범위 · 시설 전체',/시설 전체|실험실 전체/]
- ]){
-   const p=document.createElement('p')
-   const found=regex.test(article)
-   p.textContent=(found?'✓ 포함　':'△ 확인 필요　')+name
-   p.style.color=found?'#00645d':'#a13f11'
-   $('checks').append(p)
- }
-}
-function editing(on){
- if(on) $('draft').value=article
- $('article').hidden=on
- $('draft').hidden=!on
- $('toggle').textContent=on?'수정 완료':'직접 수정'
- if(on) $('draft').focus()
-}
-$('draft').oninput=()=>{article=$('draft').value;render()}
-$('toggle').onclick=()=>{
- if($('draft').hidden) historyStack.push(article)
- editing($('draft').hidden)
-}
-$('suggest').addEventListener('click',()=>{ $('draft').value=article })
 function term(word){
  return button(word,()=>{
    $('label').textContent=word
@@ -276,27 +230,220 @@ function read(){
  }))
 }
 $('level').oninput=read
-function preview(on){
- editing(false)
- $('editor').hidden=on
- $('reader').hidden=!on
- $('editTab').classList.toggle('active',!on)
- $('readTab').classList.toggle('active',on)
- if(on) read()
+const key='science-eye-v2'
+const sampleTitle='작은 태양을 깨운 192개의 레이저'
+const fields=['title','raw','target','type']
+const steps=Array.from($('steps').children)
+const panels=['inputPanel','report','editor','reader']
+let state={step:0}
+try {state=JSON.parse(localStorage.getItem(key))||state} catch {}
+let undo=null
+function save(){
+ try{
+   localStorage.setItem(key,JSON.stringify(state))
+   $('saved').textContent='이 기기에 저장됨'
+ }catch{ $('saved').textContent='저장 불가 · 현재 화면에서만 유지' }
+}
+function sentences(text){
+ return text.trim().split(/(?:[.!?。！？]+[”’"]?(?=\s|$)|\n+)/u).map(s=>s.trim()).filter(Boolean)
+}
+function lengthOf(s){return s.trim()?s.trim().split(/\s+/).length:0}
+function average(s){
+ const parts=sentences(s)
+ return parts.length?(parts.reduce((n,p)=>n+lengthOf(p),0)/parts.length).toFixed(1):'—'
+}
+function numbers(s){return [...new Set(s.match(/\d+(?:,\d{3})*(?:\.\d+)?/g)||[])]}
+function matches(s){return edits.filter(([word])=>s.includes(word))}
+function info(box,value,style=''){
+ const p=document.createElement('p')
+ p.className=style
+ p.textContent=value
+ box.append(p)
+ return p
+}
+function metrics(box,items){
+ box.replaceChildren()
+ for(const [label,value] of items){
+   const div=document.createElement('div')
+   const name=document.createElement('small')
+   name.textContent=label
+   const number=document.createElement('strong')
+   number.textContent=value
+   div.append(name,number)
+   box.append(div)
+ }
+}
+function count(){
+ const value=$('raw').value.trim()
+ $('count').textContent=Array.from(value).length+'자 · '+sentences(value).length+'문장'
+ $('formError').textContent=''
+}
+function form(){
+ return Object.fromEntries(fields.map(id=>[id,$(id).value.trim()]))
+}
+function restore(){
+ for(const id of fields){
+   if(state.input) $(id).value=state.input[id]
+   else if($(id).tagName==='SELECT') $(id).selectedIndex=id==='target'?2:0
+   else $(id).value=''
+ }
+ count()
+}
+function go(step){
+ if(state.step===0 && step>1 && JSON.stringify(form())!==JSON.stringify(state.input)){
+   analyze()
+   return
+ }
+ if(step===1 && (!state.input||JSON.stringify(form())!==JSON.stringify(state.input))){
+   analyze()
+   return
+ }
+ state.step=step
+ panels.forEach((id,i)=>{
+   $(id).hidden=i!==step
+   steps[i].classList.toggle('active',i===step)
+   steps[i].disabled=i===2&&!state.started||i===3&&!state.article?.trim()
+ })
+ $('heading').textContent=step===0?'어떤 과학 이야기를 전할까요?':step===3?state.headline||'제목 없는 기사':state.input.title||state.input.type
+ $('subtitle').textContent=step===0?'보도자료에서 어린이가 막힐 수 있는 문장과 표현을 찾아보세요.':state.input.type+' · '+state.input.target+' · '+steps[step].textContent.slice(3)
+ $('reference').hidden=state.input?.raw!==source
+ if(step===1) report()
+ if(step===2){
+   $('original').textContent=state.input.raw
+   $('draft').value=state.article
+   $('headline').value=state.headline
+   editor()
+ }
+ if(step===3){
+   $('current').textContent=state.article
+   $('variants').hidden=state.input.raw!==source
+   if(!$('variants').hidden) read()
+ }
+ save()
  window.scrollTo(0,0)
 }
-$('back').onclick=$('editTab').onclick=()=>preview(false)
-$('preview').onclick=$('readTab').onclick=()=>preview(true)
-$('reset').onclick=()=>{
- if(!confirm('편집한 내용을 지우고 시연을 처음부터 시작할까요?')) return
- article=source
- historyStack.length=0
- choice=0
- $('level').value=3
- render()
- preview(false)
+function analyze(){
+ const input=form()
+ if(!sentences(input.raw).length){
+   $('formError').textContent='분석할 원본 내용을 입력하세요.'
+   $('raw').focus()
+   return
+ }
+ if(JSON.stringify(input)!==JSON.stringify(state.input)){
+   if(state.input&&!confirm('새 분석을 시작하면 이전 검토 기록과 작성본이 초기화됩니다. 계속할까요?')) return
+   state={input,keep:numbers(input.raw),fact:'',started:false}
+   undo=null
+ }
+ go(1)
 }
-render()
+const concepts={
+ '원자핵':'원자의 중심 부분', '핵융합':'가벼운 원자핵들이 합쳐지는 반응',
+ '레이저':'한 방향으로 강한 빛을 모으는 장치','광합성':'빛을 이용해 양분을 만드는 과정',
+ '이산화탄소':'우리가 숨을 내쉴 때 나오는 기체 중 하나','플라스마':'전자와 이온이 자유롭게 움직이는 상태',
+ '전자':'음전하를 띤 입자','세포':'생물의 몸을 이루는 기본 단위'
+}
+function report(){
+ const raw=state.input.raw
+ const threshold=[10,15,20][$('target').selectedIndex]
+ const parts=sentences(raw)
+ const long=parts.filter(s=>lengthOf(s)>threshold).sort((a,b)=>lengthOf(b)-lengthOf(a))
+ const words=matches(raw)
+ const found=Object.keys(concepts).filter(w=>raw.includes(w))
+ $('audience').textContent=state.input.target
+ metrics($('stats'),[['전체 글자',Array.from(raw).length+'자'],['문장 수',parts.length+'개'],['평균 길이',average(raw)+'어절'],['긴 문장',long.length+'개']])
+ $('summaryLine').textContent=(long.length?'가장 긴 문장은 '+lengthOf(long[0])+'어절입니다. 주제별로 나눠 보세요.':'길이 기준을 넘는 문장이 없습니다.')+' 표현 '+words.length+'종과 선행 개념 '+found.length+'종을 찾았습니다.'
+ $('criteria').textContent='시연용 편집 기준 · '+threshold+'어절 초과 문장을 표시합니다. 문장부호와 줄바꿈으로 구분하고 소규모 예시 목록에서 일치하는 표현을 찾습니다. 학년별 독해력 판정에는 사용할 수 없습니다.'
+ $('long').replaceChildren()
+ for(const s of long) info($('long'),lengthOf(s)+'어절 · '+s,'excerpt')
+ if(!long.length) info($('long'),'검토할 긴 문장이 없습니다.','note')
+ $('terms').replaceChildren()
+ for(const [word,alt] of words) info($('terms'),word+' → '+alt,'excerpt')
+ for(const word of found) info($('terms'),word+' · '+concepts[word])
+ if(!words.length&&!found.length) info($('terms'),'예시 목록에 일치하는 용어가 없습니다. 전문용어는 직접 확인하세요.')
+ $('numbers').replaceChildren()
+ for(const n of numbers(raw)){
+   const el=button(n,()=>{
+     state.keep=state.keep.includes(n)?state.keep.filter(x=>x!==n):[...state.keep,n]
+     el.classList.toggle('selected',state.keep.includes(n))
+     el.setAttribute('aria-pressed',state.keep.includes(n))
+     save()
+   },state.keep.includes(n)?'selected':'')
+   el.setAttribute('aria-pressed',state.keep.includes(n))
+   $('numbers').append(el)
+ }
+ if(!numbers(raw).length) info($('numbers'),'숫자 표기를 찾지 못했습니다.','note')
+ $('fact').value=state.fact
+ $('guide').textContent=(found.length?found.join(', ')+' 개념을 먼저 설명하세요. ':'독자가 알고 있을 사례로 시작하세요. ')+(long.length?'긴 문장을 나눠 연구 방법과 결과를 구분하세요. ':'새롭게 밝혀진 내용을 첫 문단에 담으세요. ')+'결과가 적용되는 범위를 확인하세요.'
+ $('exampleDraft').hidden=raw!==source
+ $('resume').hidden=!state.started
+}
+function begin(value){
+ if(state.started&&!confirm('현재 작성본을 새 초안으로 바꿀까요?')) return
+ state.started=true
+ state.article=value
+ state.headline=state.input.title
+ undo=null
+ go(2)
+}
+function editor(){
+ const raw=state.input.raw
+ const article=state.article
+ const words=matches(article)
+ metrics($('metrics'),[['평균 어절 / 문장',average(raw)+' → '+average(article)],['예시 표현',matches(raw).length+' → '+words.length]])
+ $('reviewTerms').replaceChildren()
+ $('suggest').replaceChildren()
+ function show([word,alt,reason]){
+   $('suggest').replaceChildren()
+   info($('suggest'),word+' → '+alt)
+   info($('suggest'),reason)
+   $('suggest').append(button('같은 표현 모두 바꾸기',()=>{
+     undo=article
+     state.article=article.replaceAll(word,alt)
+     $('draft').value=state.article
+     editor()
+   },'primary'))
+ }
+ for(const entry of words) $('reviewTerms').append(button(entry[0],()=>show(entry)))
+ if(words.length) show(words[0])
+ else info($('suggest'),'일치하는 예시 표현이 없습니다.')
+ $('checks').replaceChildren()
+ const present=numbers(article)
+ for(const n of state.keep) info($('checks'),(present.includes(n)?'✓ 포함　':'△ 확인 필요　')+n)
+ if(state.fact) info($('checks'),'검수 메모 · '+state.fact,'excerpt')
+ $('undo').disabled=undo===null
+ steps[3].disabled=$('preview').disabled=!article.trim()
+ save()
+}
+steps.forEach((b,i)=>b.onclick=()=>go(i))
+$('sample').onclick=()=>{
+ if($('raw').value.trim()&&$('raw').value.trim()!==source&&!confirm('입력한 내용을 예시로 바꿀까요?')) return
+ $('raw').value=source
+ $('title').value=sampleTitle
+ $('type').selectedIndex=0
+ count()
+}
+$('raw').oninput=count
+$('analyze').onclick=analyze
+$('fact').oninput=()=>{state.fact=$('fact').value;save()}
+$('start').onclick=()=>begin('')
+$('copy').onclick=()=>begin(state.input.raw)
+$('exampleDraft').onclick=()=>begin('태양처럼 에너지를 만드는 실험이 미국에서 열렸습니다. 2022년 12월 5일, 연구진은 작은 연료 캡슐에 에너지를 전달하기 위해 192개의 레이저 빔을 쐈습니다.\n\n가벼운 원자핵들이 합쳐지는 핵융합이 일어났습니다. 표적에 보낸 레이저 에너지는 2.05메가줄, 핵융합으로 나온 에너지는 3.15메가줄이었습니다.\n\n이 비교에 실험실 전체에서 쓴 전기까지 들어간 것은 아닙니다.')
+$('resume').onclick=()=>go(2)
+$('draft').oninput=()=>{undo=null;state.article=$('draft').value;editor()}
+$('headline').oninput=()=>{state.headline=$('headline').value;save()}
+$('undo').onclick=()=>{state.article=undo;undo=null;$('draft').value=state.article;editor()}
+$('preview').onclick=()=>go(3)
+$('back').onclick=()=>go(2)
+$('reset').onclick=()=>{
+ if(!confirm('저장한 시연 자료와 작성본을 초기화할까요?')) return
+ state={step:0}
+ undo=null
+ $('level').value=3
+ restore()
+ go(0)
+}
+restore()
+go(state.step)
 function draw(){
  const canvas=document.querySelector('canvas')
  const w=canvas.width=canvas.clientWidth*2
@@ -352,3 +499,4 @@ function draw(){
 new ResizeObserver(draw).observe(document.querySelector('.hero'))
 </script>
 </html>
+
