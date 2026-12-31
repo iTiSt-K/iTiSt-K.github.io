@@ -13,3 +13,7 @@ draft: true는 목록과 상세 페이지, RSS에서 제외합니다. 공개 저
 이미지는 public/assets/img/posts/에 두고 /assets/img/posts/ 경로로 참조합니다.
 
 과학눈높이는 public/science-eye/index.html로 그대로 유지합니다.
+
+## 배포 전 확인
+
+Actions의 Astro preview 실행에서 astro-preview를 다운로드하고 압축을 푼 뒤 offline/index.html을 엽니다. dist는 웹 서버용 원본입니다. 로컬에서는 빌드 후 node scripts/offline.mjs로 같은 사본을 만듭니다.
