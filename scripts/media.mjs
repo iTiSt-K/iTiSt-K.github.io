@@ -21,6 +21,7 @@ try{
     let html=read(file,'utf8')
     for(const match of html.matchAll(/<mermaid-chart data-source="([^"]+)"><\/mermaid-chart>/g)){
       const source=Buffer.from(match[1],'base64').toString('utf8')
+      console.log("Rendering diagram:",id)
       const svg=await diagram.evaluate(async ([text,n])=>{
         const result=await window.mermaid.render('chart'+n,text)
         return result.svg

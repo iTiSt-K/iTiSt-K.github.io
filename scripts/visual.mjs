@@ -52,6 +52,25 @@ try {
     await page.locator('.role a').click()
     await page.locator('.diagram svg').waitFor()
     await page.locator('.discussion .state').filter({hasText:'오프라인'}).waitFor()
+    await page.goto('file://'+process.cwd()+'/offline/review.html')
+    await page.locator('section svg').waitFor()
+    assert(await page.locator('main img').evaluateAll(imgs=>imgs.length>0 && imgs.every(i=>i.naturalWidth===1200 && i.naturalHeight===630)))
+    await check('review')
+    // Test the client contract without creating discussions or granting access.
+    await page.route('https://giscus.app/client.js',route=>route.fulfill({
+      contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},
+      body:'window.testGiscus = {...document.currentScript.dataset}'
+    }))
+    await page.goto(host)
+    await page.evaluate(()=>{
+      const section=document.createElement('section')
+      section.innerHTML='<p class="state"></p><div class="giscus"></div>'
+      section.dataset.config=JSON.stringify({ready:true,repo:'test/blog',repoId:'TEST',category:'Announcements',categoryId:'TEST'})
+      section.dataset.term='/posts/test/'
+      document.body.append(section)
+      window.initComments(section)
+    })
+    await page.waitForFunction(()=>window.testGiscus?.term==='/posts/test/' && window.testGiscus?.lang==='ko')
     await page.close()
   }
 } finally {

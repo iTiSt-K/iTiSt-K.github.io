@@ -36,29 +36,29 @@ originalTitle: "Handling of cors and options requests in Spring"
 
 ```mermaid
 graph TD
-    A[Browser: 비단순 요청<br>(예: POST with Content-Type: application/json)] -->|1. 프리플라이트 요청<br>OPTIONS /api/test| B{Nginx}
-    B -->|프록시| C[Spring Boot/MVC API]
+    A["Browser: 비단순 요청<br>(예: POST with Content-Type: application/json)"] -->|"1. 프리플라이트 요청<br>OPTIONS /api/test"| B{Nginx}
+    B -->|"프록시"| C["Spring Boot/MVC API"]
 
-    subgraph 정상 흐름
-        C -->|2. 200 OK<br>Access-Control-Allow-Origin: *<br>Access-Control-Allow-Methods: GET, POST| D[Browser: 프리플라이트 성공]
-        D -->|3. 본 요청<br>POST /api/test| E[Spring Boot/MVC API]
-        E -->|4. 200 OK<br>JSON 응답 (REST)<br>또는 View (MVC)| F[Browser: 요청 성공]
+    subgraph flow1 ["정상 흐름"]
+        C -->|"2. 200 OK<br>Access-Control-Allow-Origin: *<br>Access-Control-Allow-Methods: GET, POST"| D["Browser: 프리플라이트 성공"]
+        D -->|"3. 본 요청<br>POST /api/test"| E["Spring Boot/MVC API"]
+        E -->|"4. 200 OK<br>JSON 응답 (REST)<br>또는 View (MVC)"| F["Browser: 요청 성공"]
     end
 
-    subgraph 메서드 미지원 (405)
-        C -->|2. 405 Method Not Allowed<br>Allow: GET, POST| G[Browser: 프리플라이트 실패]
-        G --> H[본 요청 차단]
+    subgraph flow2 ["메서드 미지원 (405)"]
+        C -->|"2. 405 Method Not Allowed<br>Allow: GET, POST"| G["Browser: 프리플라이트 실패"]
+        G --> H["본 요청 차단"]
     end
 
-    subgraph 예외 처리 (CORS 오류)
-        C -->|2. 200 OK<br>Access-Control-Allow-Origin 없음| I[Browser: CORS 정책 위반]
-        I --> J[본 요청 차단<br>콘솔 에러: No 'Access-Control-Allow-Origin']
+    subgraph flow3 ["예외 처리 (CORS 오류)"]
+        C -->|"2. 200 OK<br>Access-Control-Allow-Origin 없음"| I["Browser: CORS 정책 위반"]
+        I --> J["본 요청 차단<br>콘솔 에러: No 'Access-Control-Allow-Origin'"]
     end
 
-    subgraph 단순 요청 (프리플라이트 없음)
-        K[Browser: 단순 요청<br>(예: GET /api/test)] -->|1. 본 요청| L[Spring Boot/MVC API]
-        L -->|2. 200 OK<br>Access-Control-Allow-Origin 없음| M[Browser: CORS 정책 위반]
-        M --> N[응답 차단<br>콘솔 에러]
+    subgraph flow4 ["단순 요청 (프리플라이트 없음)"]
+        K["Browser: 단순 요청<br>(예: GET /api/test)"] -->|"1. 본 요청"| L["Spring Boot/MVC API"]
+        L -->|"2. 200 OK<br>Access-Control-Allow-Origin 없음"| M["Browser: CORS 정책 위반"]
+        M --> N["응답 차단<br>콘솔 에러"]
     end
 ```
 

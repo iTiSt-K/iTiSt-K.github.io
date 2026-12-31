@@ -44,7 +44,7 @@ const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
         <h2>관련 글</h2>
         {extra.map(p=><a href={'/posts/'+p.id+'/'}>{p.data.title} ↗</a>)}
       </section>}
-      <section class="discussion" data-pagefind-ignore data-config={JSON.stringify(comments)} data-term={'/posts/'+post.id+'/'}>
+      <section id="discussion" class="discussion" data-pagefind-ignore data-config={JSON.stringify(comments)} data-term={'/posts/'+post.id+'/'}>
         <h2>댓글</h2>
         <p class="state">GitHub Discussions와 연결 상태를 확인합니다.</p>
         <div class="giscus"></div>

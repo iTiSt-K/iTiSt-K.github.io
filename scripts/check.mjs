@@ -47,3 +47,4 @@ for(const url of links(archive)){
   assert(!html.includes('<mermaid-chart'))
 }
 assert.match(read('dist/posts/spring-boot-hikaricp/index.html','utf8'),/class="diagram">\s*<svg/)
+assert.match(read('dist/posts/spring-cors-options/index.html','utf8'),/class="diagram">\s*<svg/)
