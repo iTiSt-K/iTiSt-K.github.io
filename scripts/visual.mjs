@@ -29,6 +29,10 @@ try {
     await page.locator('.role a').click()
     await page.locator('.prose').waitFor()
     await check('post')
+    await page.locator('.diagram svg').waitFor()
+    await page.locator('.diagram').screenshot({path:'screens/'+width+'-mermaid.png'})
+    await page.locator('.discussion').screenshot({path:'screens/'+width+'-comments.png'})
+    await page.evaluate(()=>scrollTo(0,0))
     await page.locator('#theme').click()
     await page.locator('#home').click()
     await page.locator('html.dark .spotlight').waitFor()
@@ -45,6 +49,9 @@ try {
     await page.goto('file://'+process.cwd()+'/offline/index.html')
     await page.locator('#about').click()
     await page.locator('.identity').waitFor()
+    await page.locator('.role a').click()
+    await page.locator('.diagram svg').waitFor()
+    await page.locator('.discussion .state').filter({hasText:'오프라인'}).waitFor()
     await page.close()
   }
 } finally {

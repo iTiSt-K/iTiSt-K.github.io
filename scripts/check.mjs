@@ -35,3 +35,15 @@ for(const url of links(home)){
     }
   }
 }
+
+for(const url of links(archive)){
+  const html=read('dist'+url+'index.html','utf8')
+  const image='/og/'+url.split('/')[2]+'.png'
+  const png=read('dist'+image)
+  assert.equal(png.readUInt32BE(16),1200)
+  assert.equal(png.readUInt32BE(20),630)
+  assert(html.includes('https://itist-k.github.io'+image))
+  assert(html.includes('data-term="'+url+'"'))
+  assert(!html.includes('<mermaid-chart'))
+}
+assert.match(read('dist/posts/spring-boot-hikaricp/index.html','utf8'),/class="diagram">\s*<svg/)

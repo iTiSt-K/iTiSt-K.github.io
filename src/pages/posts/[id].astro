@@ -1,4 +1,5 @@
 ---
+import comments from '../../giscus.generated.json'
 import {render} from 'astro:content'
 import {published} from '../../posts'
 import {related,seriesFor} from '../../series'
@@ -22,7 +23,7 @@ const prev=track?.posts[index-1]
 const next=track?.posts[index+1]
 const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
 ---
-<Site title={title} description={summary}>
+<Site title={title} description={summary} image={'/og/'+post.id+'.png'}>
   <div class="reader">
     <article data-pagefind-body>
       <div class="reading" aria-hidden="true"></div>
@@ -43,6 +44,11 @@ const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
         <h2>관련 글</h2>
         {extra.map(p=><a href={'/posts/'+p.id+'/'}>{p.data.title} ↗</a>)}
       </section>}
+      <section class="discussion" data-pagefind-ignore data-config={JSON.stringify(comments)} data-term={'/posts/'+post.id+'/'}>
+        <h2>댓글</h2>
+        <p class="state">GitHub Discussions와 연결 상태를 확인합니다.</p>
+        <div class="giscus"></div>
+      </section>
       <a href="/">← 글 목록으로 돌아가기</a>
     </article>
     {toc.length>0 && <aside class="toc" aria-label="본문 목차">

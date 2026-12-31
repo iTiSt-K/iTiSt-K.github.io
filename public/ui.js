@@ -100,3 +100,31 @@ window.addEventListener('scroll',updateReading,{passive:true})
 window.addEventListener('resize',updateReading)
 window.addEventListener('load',updateReading)
 updateReading()
+
+function initComments(section){
+  const config=JSON.parse(section.dataset.config)
+  const state=section.querySelector('.state')
+  if(location.protocol==='file:' || !config.ready){
+    state.textContent=location.protocol==='file:'?'오프라인 미리보기에서는 댓글을 불러오지 않습니다.':'댓글 연결을 준비하고 있습니다.'
+    return
+  }
+  const theme=()=>document.documentElement.classList.contains('dark')?'dark':'light'
+  const script=document.createElement('script')
+  script.src='https://giscus.app/client.js'
+  script.async=true
+  script.crossOrigin='anonymous'
+  Object.assign(script.dataset,{
+    repo:config.repo,repoId:config.repoId,category:config.category,categoryId:config.categoryId,
+    mapping:'specific',term:section.dataset.term,strict:'1',reactionsEnabled:'1',
+    emitMetadata:'0',inputPosition:'top',theme:theme(),lang:'ko',loading:'lazy'
+  })
+  state.textContent='댓글을 불러오는 중입니다.'
+  script.onerror=()=>{state.textContent='댓글을 불러오지 못했습니다. 연결을 확인해 주세요.'}
+  script.onload=()=>{state.hidden=true}
+  section.querySelector('.giscus').append(script)
+  new MutationObserver(()=>{
+    const frame=section.querySelector('iframe.giscus-frame')
+    frame?.contentWindow?.postMessage({giscus:{setConfig:{theme:theme()}}},'https://giscus.app')
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+}
+document.querySelectorAll('.discussion').forEach(initComments)

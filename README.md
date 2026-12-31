@@ -25,3 +25,10 @@ Actions의 Astro preview 실행에서 astro-preview를 다운로드하고 압축
 ## 미리보기 검증
 
 npm run build는 글 전용 Pagefind 인덱스도 생성합니다. GitHub Actions에서 Chrome으로 1440px 및 390px 화면의 글 탐색, 테마, 검색과 오프라인 소개 페이지를 검사합니다. 결과물의 screens 폴더에서 화면을 확인할 수 있습니다. 소개 내용은 src/pages/about.astro, 대표 글은 src/pages/index.astro에서 수정합니다. 읽기 시간은 공백 제외 분당 500자로 추산합니다.
+
+## 도식, 공유 이미지, 댓글
+
+- npm run build에는 Chrome과 한글 글꼴이 필요합니다. Linux CI는 Noto CJK를 사용합니다. Markdown에서 mermaid 코드 블록을 작성하면 빌드 시 SVG로 변환합니다. 개발 서버에서는 소스를 확인하고 최종 도식은 npm run build 후 npm run preview로 확인합니다.
+- scripts/card.html에서 OG 디자인을 관리합니다. 각 글의 제목, 날짜, 분류를 이용해 dist/og 폴더에 1200×630 PNG를 만듭니다.
+- Discussions와 Giscus GitHub 앱을 활성화하고 Announcements 카테고리를 유지하세요. npm run build가 시작될 때 공개된 카테고리 ID를 확인합니다. 누락 시 댓글 영역에 안내만 표시합니다. 연결 후 다시 빌드하세요. 게시글 경로를 고정 키로 사용하므로 파일명을 바꾸면 댓글 연결이 바뀝니다.
+- 오프라인에서는 댓글 요청을 보내지 않습니다. 실제 확인은 연결 후 npm run preview로 진행하세요.

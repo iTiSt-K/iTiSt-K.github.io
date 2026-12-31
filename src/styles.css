@@ -191,3 +191,10 @@ nav a[aria-current]{text-decoration:underline;text-underline-offset:8px;text-dec
 .tile{width:44px;height:44px;border-radius:12px}
 .tile svg{width:26px;height:26px}
 }
+
+.diagram{margin:26px 0;overflow:auto}
+.diagram svg{display:block;margin:auto;max-width:100%;height:auto;background:white;border-radius:16px;padding:14px}
+.diagram details{padding:10px 16px;margin:10px 0;font-size:14px}
+.discussion{margin-top:36px;border-top:1px solid var(--line)}
+.discussion .state{font-size:15px;color:var(--grey);background:var(--wash);padding:16px 20px;border-radius:12px}
+.discussion iframe{width:100%;border:0}

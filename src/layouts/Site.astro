@@ -1,6 +1,6 @@
 ---
 import '../styles.css'
-const { title, description = '백엔드 개발과 스마트홈 운영을 기록하는 iTiSt의 개발 노트' } = Astro.props
+const { title, image, description = '백엔드 개발과 스마트홈 운영을 기록하는 iTiSt의 개발 노트' } = Astro.props
 ---
 <!doctype html>
 <html lang="ko">
@@ -9,6 +9,18 @@ const { title, description = '백엔드 개발과 스마트홈 운영을 기록�
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title} · iTiSt</title>
   <meta name="description" content={description} />
+  {image && <>
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname,Astro.site)} />
+    <meta property="og:image" content={new URL(image,Astro.site)} />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL(image,Astro.site)} />
+  </>}
   <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />
   <link rel="icon" href="/assets/img/optical-icon.png" />
   <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
