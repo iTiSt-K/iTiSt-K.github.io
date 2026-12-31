@@ -1,0 +1,43 @@
+---
+import Site from '../layouts/Site.astro'
+---
+<Site title="About" description="호텔, 여행, 과학 미디어 분야에서 일한 백엔드 개발자 iTiSt의 경력과 기술 스택">
+<section class="identity">
+  <div>
+    <small>BACKEND ENGINEER</small>
+    <h1>안녕하세요, iTiSt입니다.</h1>
+    <p>호텔과 여행, 과학 미디어 분야에서 백엔드를 개발해 왔습니다. 팀이 함께 쓰는 코드를 단순하게 만들고, 운영 중 문제가 생겼을 때 원인을 찾기 쉬운 시스템을 만드는 데 관심이 많습니다.</p>
+    <a href="https://github.com/iTiSt-K">GitHub에서 보기 ↗</a>
+  </div>
+  <img src="/assets/img/optical-icon.png" alt="" />
+</section>
+<section class="bio">
+  <div><small>EXPERIENCE</small><h2>걸어온 길</h2></div>
+  <div>
+    <div class="role"><h3>과학 미디어 · 백엔드 개발</h3>
+      <p>기존 PHP 서비스를 이전하는 작업에 참여하고 있습니다. MySQL과 Kubernetes 환경에서 서비스가 데이터를 다루는 방식과 배포 후 동작을 함께 살펴봅니다.</p>
+    </div>
+    <div class="role"><h3>여행 플랫폼 · 개발팀 리드</h3>
+      <p>상품 전시와 회원 인증 등 여러 서비스의 백엔드를 개발하고 운영했습니다. Spring Boot 공통 모듈에 HTTP 호출과 로깅 규칙을 모으고, 요청 ID를 따라 서비스 간 호출을 추적할 수 있도록 설계했습니다.</p>
+      <a href="/posts/spring-boot-hikaricp/">DB 커넥션 풀 설정에 담은 운영 기준 →</a>
+    </div>
+    <div class="role"><h3>호텔 IT 솔루션 · 개발자</h3>
+      <p>호텔 솔루션 회사에서 개발자로 첫발을 내디뎠습니다. 7년 동안 숙박업의 업무 흐름을 익히며, 이후 여행 플랫폼을 이해하는 데 바탕이 된 경험을 쌓았습니다.</p>
+    </div>
+  </div>
+</section>
+<section class="bio">
+  <div><small>TOOLKIT</small><h2>기술 스택</h2></div>
+  <div class="skills">
+    <div><h3>백엔드와 API</h3><p>Java 17 · Spring Boot · REST API<br />Spring Security · OAuth 2.0 · JWT</p></div>
+    <div><h3>데이터와 영속성</h3><p>Oracle · MySQL · Redis<br />MyBatis · JPA · Hibernate</p></div>
+    <div><h3>인프라와 배포</h3><p>Kubernetes · Docker Swarm<br />Nginx · Jenkins · Maven · Gradle</p></div>
+    <div><h3>모니터링과 추적</h3><p>Grafana · Prometheus<br />Loki · Tempo · Jennifer APM</p></div>
+  </div>
+</section>
+<section class="bio">
+  <div><small>HOME LAB</small><h2>집에서 하는 실험</h2></div>
+  <div><p>방마다 온도가 다른데 집 전체의 온도는 어떻게 보여주면 좋을까요? Home Assistant에 Zigbee 센서를 연결하고, 각 방의 측정값이 바뀔 때마다 집 전체의 평균을 다시 계산하도록 만들었습니다.</p>
+  <a href="/posts/install-haos/">라즈베리파이에 Home Assistant 설치하기 →</a></div>
+</section>
+</Site>

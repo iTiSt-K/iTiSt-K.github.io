@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro'
+import {published} from '../posts'
+import {seriesFor} from '../series'
+const tracks=seriesFor(await published())
+---
+<Site title="시리즈">
+  <div class="intro"><small>READING SERIES</small><h1>시리즈<b>.</b></h1>
+    <p>한 가지 주제를 순서대로 읽어 보세요.</p>
+  </div>
+  {tracks.map((track,i)=>
+    <section class="track" id={track.id}>
+      <div><small>0{i+1} / {track.posts.length}편</small>
+        <h2>{track.title}</h2><p>{track.summary}</p>
+      </div>
+      <ol>{track.posts.map(post=><li><a href={'/posts/'+post.id+'/'}>{post.data.title}</a></li>)}</ol>
+    </section>
+  )}
+</Site>

@@ -1,0 +1,45 @@
+---
+import Site from '../layouts/Site.astro'
+import {published} from '../posts'
+const posts=await published()
+const topics=['전체',...new Set(posts.map(p=>p.data.category))]
+const icons:Record<string,string>={
+  "스마트홈": "M4 22L24 5L44 22M10 19V42H38V19M24 42V24M24 34L16 26M24 30L32 22",
+  "인증": "M24 4L41 11V22Q40 36 24 44Q8 36 7 22V11ZM16 23L22 29L33 17",
+  "백엔드": "M16 13L4 24L16 35M32 13L44 24L32 35M28 6L20 42"
+}
+---
+<Site title="개발 노트">
+{posts.some(p=>p.id==='spring-boot-hikaricp') && <section class="spotlight" aria-label="대표 글">
+  <div>
+    <small>FEATURED NOTE</small>
+    <h1>Spring Boot에서<br />HikariCP 커넥션 풀 설정하기</h1>
+    <p>요청은 어디서 기다릴까요? 커넥션 대기 시간과 풀 크기부터 JPA 설정까지, 운영에 필요한 값을 짚어봅니다.</p>
+    <a href="/posts/spring-boot-hikaricp/">대표 글 읽기 <span>→</span></a>
+  </div>
+  <img src="/pool.svg" alt="" width="480" height="320" />
+</section>}
+<input id="q" hidden placeholder="제목, 태그 또는 본문 검색" type="search" aria-label="글 검색" />
+<div class="bar">
+  <h2>전체 글 <b aria-live="polite" id="count">{posts.length}</b></h2>
+  <div id="filters">
+    {topics.map((topic,i)=><button class:list={{active:i===0}} aria-pressed={i===0}>{topic}</button>)}
+  </div>
+</div>
+{posts.map(({data,id,body})=>(
+  <a class="row" href={'/posts/'+id+'/'} data-topic={data.category} data-words={data.tags.join(' ')+' '+body} data-id={id}>
+    <div class="tile" data-topic={data.category}>
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d={icons[data.category] || icons['백엔드']} />
+      </svg>
+    </div>
+    <section>
+      <b>{data.category}</b><time datetime={data.date}>{data.date.replaceAll('-','.')}</time>
+      <h3>{data.title}</h3>
+      <p>{data.summary}</p>
+    </section>
+    <span class="arrow" aria-hidden="true">↗</span>
+  </a>
+))}
+<p id="empty" hidden>조건에 맞는 글이 없습니다. 검색어나 분류를 바꿔 보세요.</p>
+</Site>

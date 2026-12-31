@@ -1,13 +1,8 @@
-# project
-_site
-.sass-cache
-.vagrant
-
-# general
+node_modules/
+dist/
+.astro/
+.env*
 .DS_Store
-Thumbs.db
-ehthumbs.db
+offline/
 
-Gemfile.lock
-
-beautiful-jekyll-theme-*.gem
+src/giscus.generated.json

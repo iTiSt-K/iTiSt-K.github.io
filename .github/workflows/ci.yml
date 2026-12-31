@@ -1,26 +1,68 @@
-name: Beautiful Jekyll CI
-on: [push, pull_request]
+name: Astro build and Pages
+on:
+  push:
+    branches: [master, feature/astro-renewal]
+  workflow_dispatch:
+concurrency:
+  group: astro-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   build:
-    name: Build Jekyll
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@v6
         with:
-          ruby-version: '3.3'
-      - name: Install dependencies
-        run: bundle install && bundle exec appraisal install
-      - name: Setup Pages
-        id: configure-pages
-        uses: actions/configure-pages@v5
-      - name: Setup CI config
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+      - run: npm install && npm run build && npm test && node scripts/offline.mjs
+      - run: node scripts/visual.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: astro-preview
+          path: |
+            screens/
+            offline/
+            dist/
+            package-lock.json
+
+      - name: Upload tested site
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish Astro
+        uses: actions/deploy-pages@v4
+        id: deployment
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check the published site
+        shell: bash
         run: |
-          echo "---" > _config_ci.yml
-          echo "baseurl: ${{ steps.configure-pages.outputs.base_path }}" >> _config_ci.yml
-      - name: Build site
-        env:
-          JEKYLL_ENV: production
-        run: bundle exec appraisal jekyll build --future --config _config_ci.yml,_config.yml
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          set -euo pipefail
+          site=https://itist-k.github.io
+          for path in / /about/ /archive/ /series/ /posts/spring-boot-hikaricp/ /posts/spring-cors-options/ /science-eye/ /feed.xml /sitemap-index.xml /pagefind/pagefind.js /og/spring-boot-hikaricp.png; do
+            curl --retry 5 --retry-all-errors --retry-delay 5 --max-time 25 -fsSL -o response -w "%{http_code} $path\n" "$site$path?release=$GITHUB_SHA"
+            test -s response
+            if [[ "$path" == / ]]; then grep -q 'class="spotlight"' response; fi
+          done
