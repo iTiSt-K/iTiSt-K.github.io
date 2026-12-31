@@ -11,7 +11,7 @@
 | [시리즈에 추가](#시리즈-지정) | `src/series.ts`의 `tracks` |
 | [이미지 첨부](#이미지-첨부) | `public/assets/img/posts/`에 저장하고 본문에서 참조 |
 | [Mermaid 도식 작성](#mermaid-도식) | 본문의 `mermaid` 코드 블록 |
-| [미리보기와 발행](#미리보기와-발행) | 로컬에서 확인 후 `master`에 반영 |
+| [미리보기와 발행](#미리보기와-발행) | 로컬에서 확인 후 `main`에 반영 |
 
 ## 새 글 작성
 
@@ -212,11 +212,11 @@ npm run preview
 ### GitHub에 반영하기
 
 1. 공개할 글은 `draft: false`로 설정합니다. **미래 날짜도 즉시 공개**되므로 예약 발행 용도로 `date`를 사용하지 않습니다.
-2. 최신 `master`에서 작업 브랜치를 만들고 글, 이미지, 필요한 경우 `src/series.ts`를 함께 커밋합니다. GitHub 웹에서 여러 파일을 편집할 때도 같은 브랜치를 선택합니다.
+2. 최신 `main`에서 작업 브랜치를 만들고 글, 이미지, 필요한 경우 `src/series.ts`를 함께 커밋합니다. GitHub 웹에서 여러 파일을 편집할 때도 같은 브랜치를 선택합니다.
 3. 운영 반영 전 GitHub에서 확인하려면 [Actions](https://github.com/iTiSt-K/iTiSt-K.github.io/actions/workflows/ci.yml)에서 **Run workflow**를 선택하고 **작업 브랜치**를 지정합니다. 결과의 `astro-preview`를 내려받아 `offline/index.html`로 둘러봅니다. `offline/review.html`은 화면 캡처와 공유 이미지, `screens/`는 PC·모바일 캡처입니다.
-4. 검토가 끝나면 `master`로 PR을 병합합니다. `master`에 직접 커밋해도 자동 배포됩니다. [워크플로](.github/workflows/ci.yml)에서 `build → deploy → verify`의 성공 여부를 확인하고 운영 주소에서 새 글을 엽니다.
+4. 검토가 끝나면 `main`로 PR을 병합합니다. `main`에 직접 커밋해도 자동 배포됩니다. [워크플로](.github/workflows/ci.yml)에서 `build → deploy → verify`의 성공 여부를 확인하고 운영 주소에서 새 글을 엽니다.
 
-> `master`를 선택해 수동 실행하면 운영 배포까지 진행됩니다. `feature/astro-renewal`은 푸시할 때 미리보기가 자동 생성됩니다. 다른 작업 브랜치는 수동 실행합니다. 공개 저장소에서는 초안의 원문과 첨부 파일도 누구나 볼 수 있습니다.
+> `main`를 선택해 수동 실행하면 운영 배포까지 진행됩니다. `feature/astro-renewal`은 푸시할 때 미리보기가 자동 생성됩니다. 다른 작업 브랜치는 수동 실행합니다. 공개 저장소에서는 초안의 원문과 첨부 파일도 누구나 볼 수 있습니다.
 
 ### 발행 전 확인 목록
 
