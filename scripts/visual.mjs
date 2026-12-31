@@ -47,9 +47,9 @@ try {
       const frame=page.frameLocator('iframe.giscus-frame')
       try {
         await frame.locator('textarea').first().waitFor({timeout:30000})
-        await frame.getByText(/로그인|GitHub.*로그인|Sign in/i).first().waitFor({timeout:15000})
+        await frame.locator('a:visible,button:visible').filter({hasText:/로그인|Sign in/i}).first().waitFor({timeout:15000})
       } finally {
-        console.log('Giscus frame',width,(await frame.locator('body').innerText()).slice(0,110))
+        console.log('Giscus controls',width,'textarea:',await frame.locator('textarea:visible').count())
         await discussion.screenshot({path:'screens/'+width+'-giscus.png'})
       }
       console.log('Live Giscus OK',width,config.repo,config.category,source.searchParams.get('term'))
