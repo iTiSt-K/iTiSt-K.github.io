@@ -1,7 +1,11 @@
-name: Astro preview
+name: Astro build and Pages
 on:
   push:
-    branches: [feature/astro-renewal]
+    branches: [master, feature/astro-renewal]
+  workflow_dispatch:
+concurrency:
+  group: astro-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -26,3 +30,39 @@ jobs:
             offline/
             dist/
             package-lock.json
+
+      - name: Upload tested site
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish Astro
+        uses: actions/deploy-pages@v4
+        id: deployment
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check the published site
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://itist-k.github.io
+          for path in / /about/ /archive/ /series/ /posts/spring-boot-hikaricp/ /posts/spring-cors-options/ /science-eye/ /feed.xml /sitemap-index.xml /pagefind/pagefind.js /og/spring-boot-hikaricp.png; do
+            curl --retry 5 --retry-all-errors --retry-delay 5 --max-time 25 -fsSL -o response -w "%{http_code} $path\n" "$site$path?release=$GITHUB_SHA"
+            test -s response
+            if [[ "$path" == / ]]; then grep -q 'class="spotlight"' response; fi
+          done
