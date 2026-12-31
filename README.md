@@ -21,3 +21,7 @@ Actions의 Astro preview 실행에서 astro-preview를 다운로드하고 압축
 ## 탐색 구조
 
 시리즈는 src/series.ts의 tracks에서 글 ID를 읽을 순서대로 등록합니다. 글 ID는 확장자를 뺀 Markdown 파일명입니다. 단독 글은 등록하지 않아도 됩니다. 아카이브는 공개 글을 연도별로 묶습니다. 관련 글은 같은 분류에 3점, 공통 태그 하나에 1점을 주고 ChatGPT 태그를 제외합니다. 동점일 때 최신 글을 우선합니다.
+
+## 미리보기 검증
+
+npm run build는 글 전용 Pagefind 인덱스도 생성합니다. GitHub Actions에서 Chrome으로 1440px 및 390px 화면의 글 탐색, 테마, 검색과 오프라인 소개 페이지를 검사합니다. 결과물의 screens 폴더에서 화면을 확인할 수 있습니다. 소개 내용은 src/pages/about.astro, 대표 글은 src/pages/index.astro에서 수정합니다. 읽기 시간은 공백 제외 분당 500자로 추산합니다.

@@ -14,6 +14,7 @@ export async function getStaticPaths(){
 }
 const {post,track,suggestions}=Astro.props
 const {Content,headings}=await render(post)
+const minutes=Math.max(1, Math.ceil((post.body || '').replace(/\s/g,'').length / 500))
 const toc=headings.filter(h=>h.depth===2)
 const {title,summary,category,date,tags}=post.data
 const index=track?.posts.findIndex(p=>p.id===post.id) ?? -1
@@ -23,9 +24,10 @@ const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
 ---
 <Site title={title} description={summary}>
   <div class="reader">
-    <article>
+    <article data-pagefind-body>
+      <div class="reading" aria-hidden="true"></div>
       <a href="/">← 글 목록</a><br />
-      <b>{category}</b> · <time>{date}</time>
+      <b>{category}</b> · <time>{date}</time> · <small>약 {minutes}분 읽기</small>
       <h1>{title}</h1>
       <small>{tags.join(' · ')}</small>
       {track && <div class="part"><a href="/series/">{track.title} · {index+1}/{track.posts.length}편</a></div>}
@@ -33,11 +35,11 @@ const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
         {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
       </details>}
       <div class="prose"><Content /></div>
-      {track && <section class="pager">
+      {track && <section class="pager" data-pagefind-ignore>
         {prev && <a href={'/posts/'+prev.id+'/'}>← 이전 편 · {prev.data.title}</a>}
         {next && <a href={'/posts/'+next.id+'/'}>다음 편 → {next.data.title}</a>}
       </section>}
-      {extra.length>0 && <section class="more">
+      {extra.length>0 && <section class="more" data-pagefind-ignore>
         <h2>관련 글</h2>
         {extra.map(p=><a href={'/posts/'+p.id+'/'}>{p.data.title} ↗</a>)}
       </section>}

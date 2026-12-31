@@ -10,23 +10,24 @@ const icons:Record<string,string>={
 }
 ---
 <Site title="개발 노트">
-<div class="hero">
-  <section>
-    <small>BACKEND ENGINEERING</small>
-    <h1>iTiSt의 개발 노트<b>.</b></h1>
-    <p>백엔드 시스템부터 집 안의 작은 센서까지,<br />직접 설계하고 운영하며 배운 내용을 기록합니다.</p>
-  </section>
-  <img src="/server.svg" alt="" />
-</div>
+{posts.some(p=>p.id==='spring-boot-hikaricp') && <section class="spotlight" aria-label="대표 글">
+  <div>
+    <small>FEATURED NOTE</small>
+    <h1>Spring Boot에서<br />HikariCP 커넥션 풀 설정하기</h1>
+    <p>요청은 어디서 기다릴까요? 커넥션 대기 시간과 풀 크기부터 JPA 설정까지, 운영에 필요한 값을 짚어봅니다.</p>
+    <a href="/posts/spring-boot-hikaricp/">대표 글 읽기 <span>→</span></a>
+  </div>
+  <img src="/pool.svg" alt="" width="480" height="320" />
+</section>}
 <input id="q" hidden placeholder="제목, 태그 또는 본문 검색" type="search" aria-label="글 검색" />
 <div class="bar">
-  <h2>최근 글 <b aria-live="polite" id="count">{posts.length}</b></h2>
+  <h2>전체 글 <b aria-live="polite" id="count">{posts.length}</b></h2>
   <div id="filters">
     {topics.map((topic,i)=><button class:list={{active:i===0}} aria-pressed={i===0}>{topic}</button>)}
   </div>
 </div>
 {posts.map(({data,id,body})=>(
-  <a class="row" href={'/posts/'+id+'/'} data-topic={data.category} data-words={data.tags.join(' ')+' '+body}>
+  <a class="row" href={'/posts/'+id+'/'} data-topic={data.category} data-words={data.tags.join(' ')+' '+body} data-id={id}>
     <div class="tile" data-topic={data.category}>
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d={icons[data.category] || icons['백엔드']} />

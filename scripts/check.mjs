@@ -8,11 +8,16 @@ for(const file of readdirSync('src/content/posts')){
   assert(read('dist'+url+'index.html','utf8').includes('class="prose"'),url)
 }
 for(const path of ['feed.xml','science-eye/index.html','about/index.html','server.svg','sitemap-index.xml']) assert(read('dist/'+path).length)
+assert(read('dist/pagefind/pagefind.js').length)
+assert(read('dist/pool.svg').length)
+const about=read('dist/about/index.html','utf8')
+for(const term of ['호텔 IT','여행 플랫폼','과학 미디어','Kubernetes','Spring Boot']) assert(about.includes(term),term)
 const archive=read('dist/archive/index.html','utf8')
 const series=read('dist/series/index.html','utf8')
 const links = html => [...html.matchAll(/href="(\/posts\/[^"]+\/)"/g)].map(m=>m[1])
-assert.deepEqual(links(archive),links(home),'Archive order or membership')
-assert.equal(new Set(links(archive)).size,links(home).length)
+const listing=home.slice(home.indexOf('id="filters"'))
+assert.deepEqual(links(archive),links(listing),'Archive order or membership')
+assert.equal(new Set(links(archive)).size,links(listing).length)
 for(const url of links(series)){
   assert(links(home).includes(url))
   assert(read('dist'+url+'index.html','utf8').includes('class="part"'))

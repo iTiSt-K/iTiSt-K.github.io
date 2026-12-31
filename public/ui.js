@@ -13,12 +13,27 @@ el('search-toggle').onclick = () => {
 if (input) {
   const buttons = [...document.querySelectorAll('#filters button')]
   const rows = [...document.querySelectorAll('.row')]
-  function filter(){
+  let revision=0
+  async function filter(){
+    const request=++revision
+    const query=input.value.trim().toLowerCase()
+    const spotlight=document.querySelector('.spotlight')
+    if(spotlight) spotlight.hidden=!!query || !buttons[0].classList.contains('active')
+    const matches=new Set()
+    if(query && location.protocol!=='file:'){
+      try{
+        const engine=await import('/pagefind/pagefind.js')
+        const result=await engine.search(query)
+        const data=await Promise.all(result.results.map(item=>item.data()))
+        for(const page of data)matches.add(page.url.split('/').filter(Boolean).pop())
+      }catch{} // The development server and file previews use literal matching.
+    }
+    if(request!==revision) return
     const topic = buttons.find(b=>b.classList.contains('active')).textContent.trim()
     let n=0
     for(const row of rows){
       const hit = (topic==='전체'||topic===row.dataset.topic)
-        && (row.textContent+' '+row.dataset.words).toLowerCase().includes(input.value.trim().toLowerCase())
+        && (matches.has(row.dataset.id)||(row.textContent+' '+row.dataset.words).toLowerCase().includes(query))
       row.hidden=!hit
       if(hit) n++
     }
@@ -73,3 +88,15 @@ function followHeadings(root){
   return ()=>window.removeEventListener('scroll',update)
 }
 followHeadings(document)
+
+function updateReading(){
+  const body=document.querySelector('.reader:not([hidden]) .prose')
+  if(!body) return
+  const rect=body.getBoundingClientRect()
+  const ratio=(innerHeight-rect.top)/Math.max(1,rect.height)
+  document.documentElement.style.setProperty('--progress', String(Math.min(1,Math.max(0,ratio))))
+}
+window.addEventListener('scroll',updateReading,{passive:true})
+window.addEventListener('resize',updateReading)
+window.addEventListener('load',updateReading)
+updateReading()
