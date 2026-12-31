@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
 
@@ -31,6 +31,29 @@ try {
     await check('post')
     await page.locator('.diagram svg').waitFor()
     await page.locator('.diagram').screenshot({path:'screens/'+width+'-mermaid.png'})
+    // Check the actual embed before any mocked routes. Do not log in or post.
+    const discussion=page.locator('.discussion')
+    const config=JSON.parse(await discussion.getAttribute('data-config'))
+    if(config.ready){
+      assert.equal(config.category,'Announcements')
+      const iframe=discussion.locator('iframe.giscus-frame')
+      await discussion.scrollIntoViewIfNeeded()
+      await iframe.waitFor({timeout:20000})
+      await iframe.scrollIntoViewIfNeeded()
+      const source=new URL(await iframe.getAttribute('src'))
+      assert.equal(source.origin,'https://giscus.app')
+      assert.equal(source.searchParams.get('repo'),config.repo)
+      assert.equal(source.searchParams.get('term'),'/posts/spring-boot-hikaricp/')
+      const frame=page.frameLocator('iframe.giscus-frame')
+      try {
+        await frame.locator('textarea').first().waitFor({timeout:30000})
+        await frame.getByText(/로그인|GitHub.*로그인|Sign in/i).first().waitFor({timeout:15000})
+      } finally {
+        console.log('Giscus frame',width,(await frame.locator('body').innerText()).slice(0,110))
+        await discussion.screenshot({path:'screens/'+width+'-giscus.png'})
+      }
+      console.log('Live Giscus OK',width,config.repo,config.category,source.searchParams.get('term'))
+    }
     await page.locator('.discussion').screenshot({path:'screens/'+width+'-comments.png'})
     await page.evaluate(()=>scrollTo(0,0))
     await page.locator('#theme').click()
@@ -73,6 +96,10 @@ try {
     await page.waitForFunction(()=>window.testGiscus?.term==='/posts/test/' && window.testGiscus?.lang==='ko')
     await page.close()
   }
+  const review='offline/review.html'
+  const shots=['1440-home','1440-about','1440-post','1440-comments','390-home','390-comments','1440-dark']
+  const gallery=shots.map(name=>'<figure><figcaption>'+name+'</figcaption><img src="data:image/png;base64,'+readFileSync('screens/'+name+'.png').toString('base64')+'"></figure>').join('')
+  writeFileSync(review,readFileSync(review,'utf8').replace('<h2>커넥션','<h2>Chrome 화면</h2><p><a href="index.html">블로그 둘러보기 →</a> · 실제 댓글 창은 아래 캡처에서 확인하세요.</p><style>figure{margin:12px 0}figure img{max-width:100%;width:auto}</style>'+gallery+'<h2>커넥션'))
 } finally {
   server.kill()
   await browser?.close()
