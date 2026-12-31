@@ -2,7 +2,7 @@
 
 Node.js 24 환경에서 npm install 후 npm run dev로 확인합니다.
 빌드 검증은 npm run build && npm test, 결과 확인은 npm run preview를 사용합니다.
-이 브랜치는 운영 배포를 수행하지 않습니다. Pages 전환은 별도 작업입니다.
+master에 반영되면 GitHub Actions가 빌드와 테스트를 거쳐 dist만 GitHub Pages에 배포하고 운영 URL을 확인합니다. feature/astro-renewal은 미리보기만 생성합니다.
 
 ## 글 작성
 
