@@ -1,7 +1,7 @@
 name: Astro build and Pages
 on:
   push:
-    branches: [master, feature/astro-renewal]
+    branches: [main, feature/astro-renewal]
   workflow_dispatch:
 concurrency:
   group: astro-${{ github.ref }}
@@ -32,12 +32,12 @@ jobs:
             package-lock.json
 
       - name: Upload tested site
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

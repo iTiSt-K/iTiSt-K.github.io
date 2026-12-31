@@ -11,7 +11,9 @@ try{
   await diagram.addScriptTag({path:'node_modules/mermaid/dist/mermaid.min.js'})
   await diagram.evaluate(()=>window.mermaid.initialize({
     startOnLoad:false,securityLevel:'strict',theme:'base',
-    flowchart:{htmlLabels:false,curve:'basis'},
+    // Use native SVG text for both nodes and edges. Fixed HTML boxes clip fallback fonts.
+    htmlLabels:false,
+    flowchart:{curve:'basis',padding:20},
     themeVariables:{primaryColor:'#e1faf2',primaryTextColor:'#102c3b',primaryBorderColor:'#108572',lineColor:'#425d71',fontFamily:'Noto Sans CJK KR, sans-serif'}
   }))
   const template=read('scripts/card.html','utf8')
@@ -24,6 +26,8 @@ try{
       console.log("Rendering diagram:",id)
       const svg=await diagram.evaluate(async ([text,n])=>{
         const result=await window.mermaid.render('chart'+n,text)
+        if(result.diagramType?.startsWith('flowchart') && /<foreignObject\b/i.test(result.svg))
+          throw Error('Flowchart '+n+' contains fixed-size HTML labels')
         return result.svg
       },[source,++charts])
       html=html.replace(match[0],()=>svg)
