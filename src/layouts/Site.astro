@@ -1,0 +1,45 @@
+---
+import '../styles.css'
+const { title, description = '백엔드 개발과 스마트홈 운영을 기록하는 iTiSt의 개발 노트' } = Astro.props
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title} · iTiSt</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} />
+  <link rel="icon" href="/assets/img/optical-icon.png" />
+  <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
+  <script is:inline>
+    try {document.documentElement.classList.toggle('dark',localStorage.theme==='dark')} catch {}
+  </script>
+</head>
+<body>
+<header>
+<nav>
+<a href="/" class="logo">
+<img src="/assets/img/optical-icon.png" alt="">iTiSt</a>
+<a href="/" id="home">글 목록</a>
+<a href="/about/" id="about">소개</a>
+<div class="tools">
+<button aria-label="검색" id="search-toggle">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="10" cy="10" r="7"/>
+<path d="M15 15L22 22"/>
+</svg>
+</button>
+<button aria-label="테마 전환" id="theme">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z"/>
+</svg>
+</button>
+</div>
+</nav>
+</header>
+<main><slot /></main>
+<footer><div>© iTiSt · Dev Notes <a href="https://github.com/iTiSt-K">GitHub ↗</a></div></footer>
+<script src="/ui.js" is:inline defer></script>
+</body>
+</html>

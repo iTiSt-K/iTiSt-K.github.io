@@ -1,0 +1,26 @@
+---
+import {render} from 'astro:content'
+import {published} from '../../posts'
+import Site from '../../layouts/Site.astro'
+
+export async function getStaticPaths(){
+  return (await published()).map(post=>({params:{id:post.id}, props:{post}}))
+}
+const {post}=Astro.props
+const {Content,headings}=await render(post)
+const toc=headings.filter(h=>h.depth===2)
+const {title,summary,category,date,tags}=post.data
+---
+<Site title={title} description={summary}>
+  <article>
+    <a href="/">← 글 목록</a><br />
+    <b>{category}</b> · <time>{date}</time>
+    <h1>{title}</h1>
+    <small>{tags.join(' · ')}</small>
+    {toc.length>1 && <details><summary>목차</summary>
+      {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+    </details>}
+    <div class="prose"><Content /></div>
+    <a href="/">← 글 목록으로 돌아가기</a>
+  </article>
+</Site>
