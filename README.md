@@ -17,3 +17,7 @@ draft: true는 목록과 상세 페이지, RSS에서 제외합니다. 공개 저
 ## 배포 전 확인
 
 Actions의 Astro preview 실행에서 astro-preview를 다운로드하고 압축을 푼 뒤 offline/index.html을 엽니다. dist는 웹 서버용 원본입니다. 로컬에서는 빌드 후 node scripts/offline.mjs로 같은 사본을 만듭니다.
+
+## 탐색 구조
+
+시리즈는 src/series.ts의 tracks에서 글 ID를 읽을 순서대로 등록합니다. 글 ID는 확장자를 뺀 Markdown 파일명입니다. 단독 글은 등록하지 않아도 됩니다. 아카이브는 공개 글을 연도별로 묶습니다. 관련 글은 같은 분류에 3점, 공통 태그 하나에 1점을 주고 ChatGPT 태그를 제외합니다. 동점일 때 최신 글을 우선합니다.

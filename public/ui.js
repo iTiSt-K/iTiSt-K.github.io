@@ -50,3 +50,26 @@ function addCopy(root){
   }
 }
 addCopy(document)
+const current = document.querySelector('nav a:not(.logo)[href="'+location.pathname+'"]')
+if(current) current.setAttribute('aria-current','page')
+
+function followHeadings(root){
+  const links=[...root.querySelectorAll('.toc a:not([href="#top"])')]
+  const headings=[...root.querySelectorAll('.prose h2')]
+  if(!links.length) return ()=>{}
+  let active=-1
+  function update(){
+    let index=0
+    headings.forEach((h,i)=>{if(h.getBoundingClientRect().top<=90) index=i})
+    if(active===index) return
+    active=index
+    links.forEach((link,i)=>{
+      if(i===index) link.setAttribute('aria-current','location')
+      else link.removeAttribute('aria-current')
+    })
+  }
+  update()
+  window.addEventListener('scroll',update,{passive:true})
+  return ()=>window.removeEventListener('scroll',update)
+}
+followHeadings(document)

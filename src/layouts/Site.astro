@@ -16,12 +16,14 @@ const { title, description = '백엔드 개발과 스마트홈 운영을 기록�
     try {document.documentElement.classList.toggle('dark',localStorage.theme==='dark')} catch {}
   </script>
 </head>
-<body>
+<body id="top">
 <header>
-<nav>
+<nav aria-label="주 메뉴">
 <a href="/" class="logo">
 <img src="/assets/img/optical-icon.png" alt="">iTiSt</a>
 <a href="/" id="home">글 목록</a>
+<a href="/series/">시리즈</a>
+<a href="/archive/">아카이브</a>
 <a href="/about/" id="about">소개</a>
 <div class="tools">
 <button aria-label="검색" id="search-toggle">

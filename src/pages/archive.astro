@@ -1,0 +1,21 @@
+---
+import Site from '../layouts/Site.astro'
+import {published} from '../posts'
+const posts=await published()
+const years=[...new Set(posts.map(p=>p.data.date.slice(0,4)))]
+---
+<Site title="아카이브">
+  <div class="intro"><small>ARCHIVE</small><h1>아카이브<b>.</b></h1>
+    <p>전체 글 {posts.length}편 · 최신순</p>
+  </div>
+  {years.map(year=>
+    <section class="track">
+      <h2>{year}</h2>
+      <div>{posts.filter(p=>p.data.date.startsWith(year)).map(({id,data})=>
+        <a class="entry" href={'/posts/'+id+'/'}>
+          <time datetime={data.date}>{data.date.slice(5).replace('-','.')}</time>
+          <span>{data.title}</span><small>{data.category}</small>
+        </a>)}</div>
+    </section>
+  )}
+</Site>

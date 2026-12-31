@@ -1,26 +1,52 @@
 ---
 import {render} from 'astro:content'
 import {published} from '../../posts'
+import {related,seriesFor} from '../../series'
 import Site from '../../layouts/Site.astro'
 
 export async function getStaticPaths(){
-  return (await published()).map(post=>({params:{id:post.id}, props:{post}}))
+  const posts=await published()
+  const tracks=seriesFor(posts)
+  return posts.map(post=>({
+    params:{id:post.id},
+    props:{post,track:tracks.find(t=>t.posts.some(p=>p.id===post.id)),suggestions:related(post,posts)}
+  }))
 }
-const {post}=Astro.props
+const {post,track,suggestions}=Astro.props
 const {Content,headings}=await render(post)
 const toc=headings.filter(h=>h.depth===2)
 const {title,summary,category,date,tags}=post.data
+const index=track?.posts.findIndex(p=>p.id===post.id) ?? -1
+const prev=track?.posts[index-1]
+const next=track?.posts[index+1]
+const extra=suggestions.filter(p=>p.id!==prev?.id && p.id!==next?.id)
 ---
 <Site title={title} description={summary}>
-  <article>
-    <a href="/">← 글 목록</a><br />
-    <b>{category}</b> · <time>{date}</time>
-    <h1>{title}</h1>
-    <small>{tags.join(' · ')}</small>
-    {toc.length>1 && <details><summary>목차</summary>
+  <div class="reader">
+    <article>
+      <a href="/">← 글 목록</a><br />
+      <b>{category}</b> · <time>{date}</time>
+      <h1>{title}</h1>
+      <small>{tags.join(' · ')}</small>
+      {track && <div class="part"><a href="/series/">{track.title} · {index+1}/{track.posts.length}편</a></div>}
+      {toc.length>0 && <details class="compact"><summary>목차</summary>
+        {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+      </details>}
+      <div class="prose"><Content /></div>
+      {track && <section class="pager">
+        {prev && <a href={'/posts/'+prev.id+'/'}>← 이전 편 · {prev.data.title}</a>}
+        {next && <a href={'/posts/'+next.id+'/'}>다음 편 → {next.data.title}</a>}
+      </section>}
+      {extra.length>0 && <section class="more">
+        <h2>관련 글</h2>
+        {extra.map(p=><a href={'/posts/'+p.id+'/'}>{p.data.title} ↗</a>)}
+      </section>}
+      <a href="/">← 글 목록으로 돌아가기</a>
+    </article>
+    {toc.length>0 && <aside class="toc" aria-label="본문 목차">
+      <strong>이 글의 목차</strong>
       {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
-    </details>}
-    <div class="prose"><Content /></div>
-    <a href="/">← 글 목록으로 돌아가기</a>
-  </article>
+      <a href="#top">↑ 맨 위로</a>
+    </aside>}
+  </div>
 </Site>
